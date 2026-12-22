@@ -8,3 +8,4 @@ next-env.d.ts
 .data
 .e2e
 e2e-tmp
+.vercel

@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 import { usePathname } from "@/lib/compat/navigation";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
  * One place for all GSAP scroll animation across every page:
@@ -15,11 +13,18 @@ export function ScrollEffects() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
+    let cancelled = false;
     const restore: Array<() => void> = [];
-    let ctx: gsap.Context | undefined;
+    let ctx: { revert: () => void } | undefined;
+    let raf = 0;
+    let refreshHandler: (() => void) | undefined;
 
-    const raf = requestAnimationFrame(() => {
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ default: gsap }, { ScrollTrigger }]) => {
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      raf = requestAnimationFrame(() => {
+        if (cancelled) return;
       ctx = gsap.context(() => {
         document.querySelectorAll<HTMLElement>("[data-split], [data-blur-words]").forEach((el) => {
           const original = el.innerHTML;
@@ -209,14 +214,16 @@ export function ScrollEffects() {
       });
 
       ScrollTrigger.refresh();
+      });
+
+      refreshHandler = () => ScrollTrigger.refresh();
+      window.addEventListener("load", refreshHandler);
     });
 
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
-
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
-      window.removeEventListener("load", refresh);
+      if (refreshHandler) window.removeEventListener("load", refreshHandler);
       ctx?.revert();
       restore.forEach((fn) => fn());
     };

@@ -9,3 +9,5 @@ next-env.d.ts
 .e2e
 e2e-tmp
 .vercel
+.astro
+dist

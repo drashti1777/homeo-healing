@@ -1,1 +1,0 @@
-"use client";import{n as e}from"./rolldown-runtime.Dl_DZoUm.js";import{t}from"./navigation.bwybms1P.js";import{t as n}from"./react.BRuyTisD.js";var r=e(n(),1);function i(){let e=t();return(0,r.useEffect)(()=>{window.scrollTo({top:0,left:0,behavior:`instant`}),document.documentElement.scrollTop=0,document.body.scrollTop=0},[e]),null}export{i as NavigationScrollReset};

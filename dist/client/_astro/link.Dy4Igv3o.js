@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime.Nl6Uf-3t.js";var t=e();function n({href:e,children:n,prefetch:r,...i}){return(0,t.jsx)(`a`,{href:e,...i,children:n})}export{n as t};

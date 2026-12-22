@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/lib/compat/link";
 import { BotanicalPlaceholder, MediaImage } from "@/components/ui";
 import type { ArticleDoc } from "@/lib/data";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/validators";

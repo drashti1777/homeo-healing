@@ -1,0 +1,89 @@
+---
+import "@/styles/globals.css";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { NavigationScrollReset } from "@/components/NavigationScrollReset";
+import { ScrollEffects } from "@/components/ScrollEffects";
+import { ScrollProgress } from "@/components/ScrollProgress";
+import { ScrollToTop } from "@/components/ScrollToTop";
+import { WhatsAppChat } from "@/components/WhatsAppChat";
+import { defaultSettings, getSettings } from "@/lib/data";
+import { clinicJsonLd, jsonLdString, SITE_NAME, DEFAULT_DESCRIPTION, type ResolvedMetadata } from "@/lib/seo";
+
+interface Props {
+  meta?: ResolvedMetadata;
+  title?: string;
+  description?: string;
+}
+
+const { meta, title, description } = Astro.props;
+
+const settings = await getSettings().catch(() => defaultSettings);
+const pathname = Astro.url.pathname;
+
+const pageTitle = meta?.title ?? (title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | Homeopathy & Wellness Consultations`);
+const pageDesc = meta?.description ?? description ?? DEFAULT_DESCRIPTION;
+const canonical = meta?.canonical ?? Astro.url.href;
+const ogType = meta?.type ?? "website";
+const ogImage = meta?.image;
+const noIndex = meta?.noIndex ?? false;
+const whatsappNumber = settings.whatsapp || settings.phone || "+91 81606 02060";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#29236E" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/icon.png" />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDesc} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <NavigationScrollReset client:load />
+    <ScrollProgress client:load />
+    <Header clinicName={settings.clinicName} initialPath={pathname} client:load />
+
+    <main id="main" class="page-enter">
+      <slot />
+    </main>
+
+    <Footer settings={settings} client:load />
+    <ScrollEffects client:load />
+    <ScrollToTop client:load />
+    <WhatsAppChat client:load />
+
+    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-[#29236E]/10 bg-[#F7F6F1]/95 px-4 py-2.5 md:hidden">
+      <a
+        href="/book-appointment"
+        class="btn btn-primary w-full justify-center text-sm"
+      >
+        Book a consultation
+      </a>
+    </div>
+
+    <script type="application/ld+json" set:html={jsonLdString(clinicJsonLd(settings))} />
+  </body>
+</html>

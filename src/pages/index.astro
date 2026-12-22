@@ -1,0 +1,72 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { AloeHeroSection } from "@/components/home/AloeHeroSection";
+import { ClinicIntroLive } from "@/components/home/ClinicIntroLive";
+import { MythsVsFacts } from "@/components/home/MythsVsFacts";
+import { WhyHomeopathySection } from "@/components/home/WhyHomeopathySection";
+import { TestimonialSlider } from "@/components/TestimonialSlider";
+import { TESTIMONIALS, TESTIMONIALS_INTRO } from "@/content/clinic";
+import { getTestimonials } from "@/lib/data";
+import { buildMetadata } from "@/lib/seo";
+
+const [meta, testimonials] = await Promise.all([
+  buildMetadata({
+    path: "/",
+    title: "Dr. Neeta's Homeo Health Care | Bhavnagar & Ahmedabad",
+    description:
+      "Classical homeopathic clinic in Bhavnagar & Ahmedabad led by Dr. Neeta Parmar (BHMS, MD). Gentle, side-effect-free constitutional treatment for chronic & acute ailments.",
+  }),
+  getTestimonials().catch(() => []),
+]);
+
+const reviews = testimonials.length > 0 ? testimonials.slice(0, 5) : TESTIMONIALS;
+---
+
+<Layout meta={meta}>
+  {/* 1. Botanical Hero — Homeo-Healing */}
+  <AloeHeroSection client:load />
+
+  {/* 2. Clinic Intro Card — Live Content */}
+  <ClinicIntroLive client:load />
+
+  {/* 3. Myths Vs Facts — Marquee & Overview */}
+  <MythsVsFacts client:load />
+
+  {/* 4. Why to go with HOMEOPATHY — Bento Section */}
+  <WhyHomeopathySection client:load />
+
+  {/* 5. Patient's Testimonials — 3D Round Swipe Showcase */}
+  <section
+    class="relative overflow-hidden bg-gradient-to-b from-[#F5EFF7] via-[#F5EFF7] to-[#FAF9F4] py-20 lg:py-28 border-t border-[#8CC63E]/20"
+    aria-labelledby="h-testimonials"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-36 left-1/2 h-72 w-[620px] -translate-x-1/2 rounded-full bg-[#8CC63E]/10 blur-3xl"
+    />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-36 right-[-100px] h-72 w-72 rounded-full bg-[#29236E]/6 blur-3xl"
+    />
+
+    <div class="wrap relative z-10">
+      <div class="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
+        <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#EC008C] mb-3">
+          Patient Feedback
+        </span>
+        <h2
+          id="h-testimonials"
+          data-split
+          class="font-serif text-[clamp(2.1rem,4.5vw,3.3rem)] font-bold leading-tight tracking-tight text-[#29236E]"
+        >
+          Patient&apos;s Testimonials
+        </h2>
+        <p class="mt-3 text-base text-ink-soft leading-relaxed">
+          {TESTIMONIALS_INTRO}
+        </p>
+      </div>
+
+      <TestimonialSlider reviews={reviews} client:load />
+    </div>
+  </section>
+</Layout>

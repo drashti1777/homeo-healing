@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/lib/compat/image";
+import Link from "@/lib/compat/link";
 import { motion } from "motion/react";
-import { ArrowRight, Award, BookOpen, CalendarCheck, CheckCircle2, GraduationCap, HeartPulse, MapPin, Sparkles, Star, Stethoscope, Users } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CalendarCheck, CheckCircle2, GraduationCap, HeartPulse, MapPin, Star, Stethoscope, Users } from "lucide-react";
 
 export function DoctorSpotlight() {
   const [hoveredBtn, setHoveredBtn] = useState<"book" | "bio" | null>(null);
@@ -119,11 +119,7 @@ export function DoctorSpotlight() {
             className="space-y-6 w-full lg:col-span-7"
           >
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800 border border-emerald-300">
-                <Sparkles className="size-3.5" />
-                <span>Meet Your Consultant</span>
-              </div>
-              <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
                 Compassionate Care Backed by 15+ Years of Academic &amp; Clinical Mastery
               </h2>
             </div>
@@ -171,11 +167,10 @@ export function DoctorSpotlight() {
                 href="/book-appointment"
                 onMouseEnter={() => setHoveredBtn("book")}
                 onMouseLeave={() => setHoveredBtn(null)}
-                className={`peer group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 sm:px-7 sm:py-3.5 text-sm sm:text-base font-semibold transition-all duration-200 cursor-pointer text-center ${
-                  hoveredBtn === "book" || hoveredBtn === "bio"
-                    ? "border border-forest-800/20 bg-white text-forest-800 shadow-sm -translate-y-0.5"
-                    : "border border-transparent bg-emerald-500 text-forest-950 shadow-lg shadow-emerald-500/25 hover:border-forest-800/20 hover:bg-white hover:text-forest-800 hover:shadow-sm hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
-                }`}
+                className={`peer group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 sm:px-7 sm:py-3.5 text-sm sm:text-base font-semibold transition-all duration-200 cursor-pointer text-center ${hoveredBtn === "book" || hoveredBtn === "bio"
+                  ? "border border-forest-800/20 bg-white text-forest-800 shadow-sm -translate-y-0.5"
+                  : "border border-transparent bg-emerald-500 text-forest-950 shadow-lg shadow-emerald-500/25 hover:border-forest-800/20 hover:bg-white hover:text-forest-800 hover:shadow-sm hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
+                  }`}
               >
                 <CalendarCheck className={`size-4 shrink-0 transition-colors ${hoveredBtn === "book" || hoveredBtn === "bio" ? "text-forest-800" : "text-forest-950 group-hover:text-forest-800"}`} />
                 <span>Book Consultation</span>
@@ -185,11 +180,10 @@ export function DoctorSpotlight() {
                 href="/about"
                 onMouseEnter={() => setHoveredBtn("bio")}
                 onMouseLeave={() => setHoveredBtn(null)}
-                className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold transition-all duration-200 cursor-pointer text-center ${
-                  hoveredBtn === "book" || hoveredBtn === "bio"
-                    ? "border border-emerald-500 bg-emerald-500 text-forest-950 shadow-lg shadow-emerald-500/25 -translate-y-0.5"
-                    : "border border-forest-800/20 bg-white text-forest-800 shadow-sm peer-hover:border-emerald-500 peer-hover:bg-emerald-500 peer-hover:text-forest-950 peer-hover:shadow-lg peer-hover:shadow-emerald-500/25 peer-hover:-translate-y-0.5 hover:border-emerald-500 hover:bg-emerald-500 hover:text-forest-950 hover:shadow-lg hover:shadow-emerald-500/25 hover:-translate-y-0.5 active:bg-emerald-600 active:text-forest-950 active:scale-95 active:translate-y-0"
-                }`}
+                className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 sm:px-6 sm:py-3.5 text-sm sm:text-base font-semibold transition-all duration-200 cursor-pointer text-center ${hoveredBtn === "book" || hoveredBtn === "bio"
+                  ? "border border-emerald-500 bg-emerald-500 text-forest-950 shadow-lg shadow-emerald-500/25 -translate-y-0.5"
+                  : "border border-forest-800/20 bg-white text-forest-800 shadow-sm peer-hover:border-emerald-500 peer-hover:bg-emerald-500 peer-hover:text-forest-950 peer-hover:shadow-lg peer-hover:shadow-emerald-500/25 peer-hover:-translate-y-0.5 hover:border-emerald-500 hover:bg-emerald-500 hover:text-forest-950 hover:shadow-lg hover:shadow-emerald-500/25 hover:-translate-y-0.5 active:bg-emerald-600 active:text-forest-950 active:scale-95 active:translate-y-0"
+                  }`}
               >
                 <span>Read Full Biography</span>
               </Link>

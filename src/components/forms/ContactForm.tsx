@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
+import { BrandButton } from "@/components/BrandButton";
 import { contactSchema, type ContactInput } from "@/lib/validators";
 import { ErrorBanner, Field, SuccessPanel, postJson } from "./FormBits";
 
@@ -41,16 +41,16 @@ export function ContactForm() {
   const { onChange: phoneOnChange, ...phoneRegister } = register("phone");
 
   return (
-    <form onSubmit={onSubmit} noValidate className="relative space-y-6" aria-label="Contact enquiry">
+    <form onSubmit={onSubmit} noValidate className="relative space-y-4" aria-label="Contact enquiry">
       {serverError && <ErrorBanner message={serverError} />}
-      <Field label="Full name" htmlFor="c-name" error={errors.name}>
-        <input id="c-name" className="field" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "c-name-err" : undefined} {...register("name")} />
+      <Field label="Full Name" htmlFor="c-name" error={errors.name}>
+        <input id="c-name" placeholder="Enter your full name" className="field" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "c-name-err" : undefined} {...register("name")} />
       </Field>
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="Email address" htmlFor="c-email" error={errors.email}>
-          <input id="c-email" type="email" className="field" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "c-email-err" : undefined} {...register("email")} />
+        <Field label="E-mail Address" htmlFor="c-email" error={errors.email}>
+          <input id="c-email" type="email" placeholder="you@example.com" className="field" autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "c-email-err" : undefined} {...register("email")} />
         </Field>
-        <Field label="Phone number" htmlFor="c-phone" error={errors.phone}>
+        <Field label="Phone No" htmlFor="c-phone" error={errors.phone}>
           <div
             className={`flex items-center rounded-xl border bg-white transition-[border-color,box-shadow] focus-within:border-forest-600 focus-within:ring-4 focus-within:ring-forest-600/15 ${
               errors.phone ? "!border-[#b4412f]" : "border-sage-200"
@@ -105,16 +105,23 @@ export function ContactForm() {
           </div>
         </Field>
       </div>
-      <Field label="Message" htmlFor="c-message" error={errors.message} hint="Please do not share detailed medical records here.">
-        <textarea id="c-message" rows={6} className="field resize-y" aria-invalid={!!errors.message} aria-describedby={errors.message ? "c-message-err" : undefined} {...register("message")} />
+      <Field label="Write a Message" htmlFor="c-message" error={errors.message} hint="Please do not share detailed medical records here.">
+        <textarea id="c-message" rows={3} placeholder="How can Dr. Neeta's team help you?" className="field resize-y" aria-invalid={!!errors.message} aria-describedby={errors.message ? "c-message-err" : undefined} {...register("message")} />
       </Field>
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Leave this field empty<input type="text" tabIndex={-1} autoComplete="off" {...register("website")} /></label>
       </div>
-      <button type="submit" disabled={isSubmitting} className="btn btn-primary">
-        {isSubmitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-        {isSubmitting ? "Sending…" : "Send message"}
-      </button>
+      <div className="pt-1">
+        <BrandButton
+          type="submit"
+          disabled={isSubmitting}
+          variant="primary"
+          size="md"
+          icon={isSubmitting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : undefined}
+        >
+          {isSubmitting ? "Sending..." : "Send Message"}
+        </BrandButton>
+      </div>
     </form>
   );
 }

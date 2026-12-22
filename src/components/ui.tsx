@@ -1,5 +1,5 @@
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/lib/compat/link";
+import Image from "@/lib/compat/image";
 import { ArrowRight, ChevronRight, Info, Siren } from "lucide-react";
 import { DISCLAIMER_SHORT, EMERGENCY_NOTE } from "@/content/site";
 
@@ -16,14 +16,14 @@ export function SectionHeading({
 }
 
 export function PageHero({
-  eyebrow, title, intro, crumbs,
-}: { eyebrow?: string; title: string; intro?: string; crumbs?: { label: string; href?: string }[] }) {
+  eyebrow, title, intro, crumbs, bannerImage = "/gallery/subpage-banner-homeo.webp",
+}: { eyebrow?: string; title: string; intro?: string; crumbs?: { label: string; href?: string }[]; bannerImage?: string }) {
   return (
     <section className="relative overflow-hidden bg-beige-100 pb-12 pt-28 sm:pb-16 sm:pt-36 md:pb-24 md:pt-44">
       {/* Top banner background */}
       <div className="absolute inset-0 pointer-events-none -z-0">
         <Image
-          src="/gallery/drneet-all.webp"
+          src={bannerImage}
           alt=""
           fill
           priority
@@ -34,13 +34,13 @@ export function PageHero({
       </div>
       <div className="wrap relative z-10">
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="mb-4 sm:mb-6 text-xs sm:text-sm text-ink-soft">
-            <ol className="flex flex-wrap items-center gap-1.5 font-medium">
-              <li><Link href="/" className="link-line">Home</Link></li>
+          <nav aria-label="Breadcrumb" className="mb-4 sm:mb-6 text-xs sm:text-sm text-[#29236E]">
+            <ol className="flex flex-wrap items-center gap-1.5 font-semibold">
+              <li><Link href="/" className="link-line text-[#29236E]">Home</Link></li>
               {crumbs.map((c) => (
                 <li key={c.label} className="flex items-center gap-1.5">
-                  <ChevronRight className="size-3.5" aria-hidden="true" />
-                  {c.href ? <Link href={c.href} className="link-line">{c.label}</Link> : <span aria-current="page">{c.label}</span>}
+                  <ChevronRight className="size-3.5 text-[#29236E]" aria-hidden="true" />
+                  {c.href ? <Link href={c.href} className="link-line text-[#29236E]">{c.label}</Link> : <span aria-current="page" className="text-[#29236E]">{c.label}</span>}
                 </li>
               ))}
             </ol>
@@ -48,7 +48,7 @@ export function PageHero({
         )}
         {eyebrow && <p className="eyebrow mb-3 sm:mb-4 text-xs font-bold uppercase tracking-wider">{eyebrow}</p>}
         <h1 data-split className="max-w-3xl text-3xl sm:text-4xl md:text-5xl font-semibold font-serif text-forest-950 leading-tight tracking-tight">{title}</h1>
-        {intro && <p className="mt-4 sm:mt-5 max-w-2xl text-base text-ink-soft leading-relaxed font-normal" data-reveal data-delay="0.15">{intro}</p>}
+        {intro && <p className="mt-4 sm:mt-5 max-w-2xl text-base text-[#1F2922] leading-relaxed font-medium" data-reveal data-delay="0.15">{intro}</p>}
       </div>
     </section>
   );

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 export class HttpError extends Error {
@@ -11,26 +10,32 @@ export class HttpError extends Error {
   }
 }
 
-export const ok = <T>(data: T, status = 200) => NextResponse.json(data, { status });
+export const ok = <T>(data: T, status = 200) => Response.json(data, { status });
 
 export async function handle(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof HttpError) {
-      return NextResponse.json({ error: err.message, details: err.details }, { status: err.status });
+      return Response.json({ error: err.message, details: err.details }, { status: err.status });
     }
     if (err instanceof ZodError) {
-      return NextResponse.json(
-        { error: "Please check the highlighted fields.", details: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })) },
+      return Response.json(
+        {
+          error: "Please check the highlighted fields.",
+          details: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+        },
         { status: 400 },
       );
     }
     if (typeof err === "object" && err && "code" in err && err.code === 11000) {
-      return NextResponse.json({ error: "A record with this value already exists (slug, email or path must be unique)." }, { status: 409 });
+      return Response.json(
+        { error: "A record with this value already exists (slug, email or path must be unique)." },
+        { status: 409 },
+      );
     }
     console.error("[api]", err);
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+    return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }
 

@@ -1,0 +1,72 @@
+---
+import { TriangleAlert } from "lucide-react";
+import Layout from "@/layouts/Layout.astro";
+import NotFoundSection from "@/components/NotFoundSection.astro";
+import { Richtext } from "@/components/Richtext";
+import { Disclaimer, EmergencyNotice, PageHero } from "@/components/ui";
+import { getCondition } from "@/lib/data";
+import { SITE_URL } from "@/lib/env";
+import { breadcrumbJsonLd, buildMetadata, jsonLdString } from "@/lib/seo";
+
+const slug = Astro.params.slug ?? "";
+const c = await getCondition(slug).catch(() => null);
+
+if (!c) {
+  Astro.response.status = 404;
+}
+
+const meta = c
+  ? await buildMetadata({
+      path: `/health-conditions/${c.slug}`,
+      title: c.seoTitle || c.title,
+      description: c.seoDescription || c.summary,
+    })
+  : {
+      title: "Not found",
+      description: "Requested health condition was not found.",
+      canonical: `${SITE_URL}/health-conditions/${slug}`,
+      type: "website" as const,
+      noIndex: true,
+    };
+---
+
+<Layout meta={meta}>
+  {!c ? (
+    <NotFoundSection />
+  ) : (
+    <>
+      <PageHero
+        eyebrow="Health condition"
+        title={c.title}
+        intro={c.summary}
+        crumbs={[{ label: "Health Conditions", href: "/health-conditions" }, { label: c.title }]}
+        bannerImage="/gallery/hero-homeo-dropper.webp"
+      />
+      <section class="section">
+        <div class="wrap-narrow space-y-10">
+          <aside class="flex gap-4 rounded-3xl border border-beige-300 bg-beige-100 p-6">
+            <TriangleAlert className="mt-1 size-6 shrink-0 text-forest-700" aria-hidden="true" />
+            <div>
+              <h2 class="text-xl font-normal">See a doctor first if&hellip;</h2>
+              <p class="mt-2 text-ink-soft">{c.seeDoctorFirst}</p>
+            </div>
+          </aside>
+          <Richtext text={c.body} />
+          <EmergencyNotice />
+          <Disclaimer />
+          <a href="/book-appointment" class="btn btn-primary">Request an appointment</a>
+        </div>
+      </section>
+      <script
+        type="application/ld+json"
+        set:html={jsonLdString(
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Health Conditions", path: "/health-conditions" },
+            { name: c.title, path: `/health-conditions/${c.slug}` },
+          ])
+        )}
+      />
+    </>
+  )}
+</Layout>

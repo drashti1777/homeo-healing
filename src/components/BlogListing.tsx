@@ -1,14 +1,23 @@
-import Link from "next/link";
+import Link from "@/lib/compat/link";
 import { Search } from "lucide-react";
 import { BlogCard, categoryLabel } from "@/components/BlogCard";
 import { Disclaimer, PageHero } from "@/components/ui";
-import { getAuthors, searchArticles } from "@/lib/data";
+import type { ArticleDoc } from "@/lib/data";
 import { ARTICLE_CATEGORIES } from "@/lib/validators";
 
-/** Server-rendered listing shared by /blog and /blog/category/[category]. Search and paging use plain GET links/forms. */
-export async function BlogListing({ category, q, page }: { category?: string; q?: string; page: number }) {
-  const [{ items, total, pages, page: current }, authors] = await Promise.all([searchArticles({ q, category, page }), getAuthors()]);
-  const authorName = new Map(authors.map((a) => [a.slug, a.name]));
+export type BlogListingProps = {
+  category?: string;
+  q?: string;
+  items: ArticleDoc[];
+  total: number;
+  pages: number;
+  current: number;
+  authorNames: Record<string, string>;
+};
+
+/** Listing shared by /blog and /blog/category/[category]. Search and paging use plain GET links/forms. */
+export function BlogListing({ category, q, items, total, pages, current, authorNames }: BlogListingProps) {
+  const authorName = new Map(Object.entries(authorNames));
   const base = category ? `/blog/category/${category}` : "/blog";
   const href = (p: number) => {
     const s = new URLSearchParams();
@@ -26,6 +35,7 @@ export async function BlogListing({ category, q, page }: { category?: string; q?
         title={title}
         intro="Educational reading, medically reviewed before publication. It is not medical advice and does not replace your doctor."
         crumbs={category ? [{ label: "Articles", href: "/blog" }, { label: title }] : [{ label: "Articles" }]}
+        bannerImage="/gallery/hero-homeo-apothecary.webp"
       />
       <section className="section">
         <div className="wrap">

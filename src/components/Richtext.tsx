@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/lib/compat/image";
+import Link from "@/lib/compat/link";
 
 /**
  * Renders admin-authored text safely as React nodes (never as raw HTML).

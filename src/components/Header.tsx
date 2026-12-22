@@ -1,15 +1,17 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Image from "@/lib/compat/image";
+import Link from "@/lib/compat/link";
+import { usePathname } from "@/lib/compat/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { NAV } from "@/content/site";
+import { BrandButton } from "@/components/BrandButton";
 
-export function Header({ clinicName }: { clinicName: string }) {
-  const pathname = usePathname();
+export function Header({ clinicName, initialPath }: { clinicName: string; initialPath?: string }) {
+  const clientPath = usePathname();
+  const pathname = initialPath && typeof window === "undefined" ? initialPath : clientPath;
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -40,7 +42,7 @@ export function Header({ clinicName }: { clinicName: string }) {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${transparentHeader
           ? "bg-gradient-to-b from-forest-950/85 via-forest-950/45 to-transparent"
-          : "bg-white/95 backdrop-blur-md shadow-[0_2px_12px_-4px_rgba(40,36,109,0.06)]"
+          : "bg-white/25 backdrop-blur-lg backdrop-saturate-150 shadow-[0_4px_20px_-4px_rgba(40,36,109,0.08)]"
           }`}
       >
         <div className="wrap flex h-[4.75rem] items-center justify-between gap-6">
@@ -64,9 +66,11 @@ export function Header({ clinicName }: { clinicName: string }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link href="/book-appointment" className="btn btn-primary hidden !px-5 !py-3 sm:inline-flex shadow-lg shadow-emerald-500/20">
-              Book a consultation
-            </Link>
+            <div className="hidden sm:inline-flex">
+              <BrandButton href="/book-appointment" variant="primary" size="sm">
+                Book a consultation
+              </BrandButton>
+            </div>
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -143,9 +147,15 @@ export function Header({ clinicName }: { clinicName: string }) {
                   </Link>
                 </motion.div>
               ))}
-              <Link href="/book-appointment" onClick={() => setOpen(false)} className="btn btn-light mt-8 self-start">
-                Book a consultation
-              </Link>
+              <div className="mt-8 self-start">
+                <BrandButton
+                  href="/book-appointment"
+                  variant="light"
+                  onClick={() => setOpen(false)}
+                >
+                  Book a consultation
+                </BrandButton>
+              </div>
             </nav>
           </motion.div>
         )}

@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useReducedMotion, type TargetAndTransition } from "motion/react";
-import { Video } from "lucide-react";
 import { ClinicVideo } from "@/components/ClinicVideo";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 
@@ -14,33 +13,33 @@ export function GalleryVideoShowcase() {
     reduce
       ? { initial: false, whileInView: { opacity: 1 }, viewport: { once: true } }
       : {
-          initial: { opacity: 0, y: -30 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: "-40px" },
-          transition: { duration: 0.75, delay, ease: EASE_OUT },
-        };
+        initial: { opacity: 0, y: -30 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, margin: "-40px" },
+        transition: { duration: 0.75, delay, ease: EASE_OUT },
+      };
 
   const cardAnim = (delay = 0) =>
     reduce
       ? { initial: false, whileInView: { opacity: 1 }, viewport: { once: true } }
       : {
-          initial: { opacity: 0, y: -25, scale: 0.96 },
-          whileInView: { opacity: 1, y: 0, scale: 1 },
-          viewport: { once: true, margin: "-40px" },
-          transition: { duration: 0.8, delay, ease: EASE_OUT },
-        };
+        initial: { opacity: 0, y: -25, scale: 0.96 },
+        whileInView: { opacity: 1, y: 0, scale: 1 },
+        viewport: { once: true, margin: "-40px" },
+        transition: { duration: 0.8, delay, ease: EASE_OUT },
+      };
 
   const glowAnimation: TargetAndTransition | undefined = reduce
     ? undefined
     : {
-        scale: [1, 1.15, 1],
-        opacity: [0.35, 0.65, 0.35],
-        transition: {
-          duration: 7,
-          repeat: Infinity,
-          ease: "easeInOut",
-        },
-      };
+      scale: [1, 1.15, 1],
+      opacity: [0.35, 0.65, 0.35],
+      transition: {
+        duration: 7,
+        repeat: Infinity,
+        ease: "easeInOut",
+      },
+    };
 
   return (
     <section className="section relative overflow-hidden bg-gradient-to-b from-white via-sand-50/50 to-white py-16 lg:py-24" aria-labelledby="g-videos">
@@ -57,11 +56,7 @@ export function GalleryVideoShowcase() {
 
       <div className="wrap">
         <motion.div {...fadeUp(0)} className="mx-auto max-w-3xl text-center mb-12">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800 border border-emerald-500/20 shadow-xs">
-            <Video className="size-3.5 text-emerald-600 animate-pulse" />
-            Video Showcase
-          </span>
-          <h2 id="g-videos" className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
+          <h2 id="g-videos" className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
             Watch Our Clinic Tour &amp; Patient Stories
           </h2>
           <p className="mt-3 text-base text-ink-soft">

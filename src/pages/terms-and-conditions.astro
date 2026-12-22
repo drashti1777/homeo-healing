@@ -1,0 +1,16 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { LegalPage } from "@/components/LegalPage";
+import { TERMS } from "@/content/legal";
+import { buildMetadata } from "@/lib/seo";
+
+const meta = await buildMetadata({
+  path: TERMS.path,
+  title: TERMS.title,
+  description: TERMS.description,
+});
+---
+
+<Layout meta={meta}>
+  <LegalPage doc={TERMS} />
+</Layout>

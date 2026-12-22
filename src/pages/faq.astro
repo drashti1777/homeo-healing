@@ -1,0 +1,126 @@
+---
+import { Clock, HelpCircle, Phone } from "lucide-react";
+import Layout from "@/layouts/Layout.astro";
+import { BrandButton } from "@/components/BrandButton";
+import { FaqExplorer, type FaqItem } from "@/components/FaqExplorer";
+import { EmptyState, PageHero } from "@/components/ui";
+import { defaultSettings, getFaqs, getSettings } from "@/lib/data";
+import { SITE_URL } from "@/lib/env";
+import { breadcrumbJsonLd, buildMetadata, jsonLdString } from "@/lib/seo";
+import { FAQ_CATEGORIES, FAQ_CATEGORY_LABELS } from "@/lib/validators";
+
+const telHref = (p: string) => `tel:${p.replace(/[^+\d]/g, "")}`;
+
+const [meta, faqs, settings] = await Promise.all([
+  buildMetadata({
+    path: "/faq",
+    title: "FAQ About Homeopathy | Homeo-Healing",
+    description:
+      "Frequently asked questions about homeopathy, natural medicines, steroids safety, concurrent medication use, and scientific research at Dr. Neeta's Homeo Health Care.",
+  }),
+  getFaqs().catch(() => []),
+  getSettings().catch(() => defaultSettings),
+]);
+
+const items: FaqItem[] = faqs.map((f) => ({
+  slug: f.slug,
+  question: f.question,
+  answer: f.answer,
+  category: f.category,
+  relatedSlugs: f.relatedSlugs ?? [],
+}));
+const categories = FAQ_CATEGORIES.map((key) => ({ key, label: FAQ_CATEGORY_LABELS[key] }));
+---
+
+<Layout meta={meta}>
+  <PageHero
+    eyebrow="FAQ"
+    title="FAQ About Homeopathy"
+    intro="Clear answers to the most common questions about classical homoeopathic principles, natural remedies, safety, and consultation care."
+    crumbs={[{ label: "FAQ" }]}
+    bannerImage="/gallery/faq-banner-homeo.webp"
+  />
+
+  <section class="section bg-gradient-to-b from-[#F7F6F1] via-[#F0EEF7]/45 to-[#F7F6F1] py-12 lg:py-20">
+    <div class="wrap grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start">
+      <div class="min-w-0">
+        {items.length === 0 ? (
+          <EmptyState
+            title="Questions are being added"
+            text="Please contact the clinic and we will be glad to help."
+            action={{ href: "/contact", label: "Contact us" }}
+          />
+        ) : (
+          <FaqExplorer items={items} categories={categories} client:load />
+        )}
+      </div>
+
+      <aside class="space-y-5 lg:sticky lg:top-28">
+        <div class="relative overflow-hidden rounded-3xl bg-forest-900 p-7 text-white shadow-xl shadow-forest-950/15">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-12 -right-12 size-36 rounded-full bg-emerald-500/20 blur-2xl"
+          />
+
+          <div class="relative z-10">
+            <span class="inline-flex size-11 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-4">
+              <HelpCircle className="size-5" aria-hidden="true" />
+            </span>
+
+            <h2 data-split class="font-heading text-2xl font-semibold text-white">
+              Still Have a Question?
+            </h2>
+            <p class="mt-2.5 text-sm text-white/80 leading-relaxed">
+              Ask our clinic team directly, or request an individual consultation with Dr. Neeta Parmar.
+            </p>
+
+            <div class="mt-6 flex flex-col items-start gap-3">
+              <BrandButton href="/book-appointment" variant="light" size="sm" client:load>
+                Book a consultation
+              </BrandButton>
+              <BrandButton href="/contact" variant="light" size="sm" client:load>
+                Ask the Clinic
+              </BrandButton>
+            </div>
+
+            {settings.phone && (
+              <div class="mt-6 pt-5 border-t border-white/15">
+                <a
+                  href={telHref(settings.phone)}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 hover:text-white transition-colors"
+                >
+                  <Phone className="size-4" aria-hidden="true" />
+                  <span>{settings.phone}</span>
+                </a>
+                <p class="mt-1 flex items-center gap-1.5 text-xs text-white/65">
+                  <Clock className="size-3.5" aria-hidden="true" />
+                  <span>Mon – Sat · 10:00 AM – 8:00 PM</span>
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {items.length > 0 && (
+    <script
+      type="application/ld+json"
+      set:html={jsonLdString([
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          url: `${SITE_URL}/faq`,
+          mainEntity: items.map((f) => ({
+            "@type": "Question",
+            "@id": `${SITE_URL}/faq#${f.slug}`,
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer.replace(/\n{2,}/g, " ") },
+          })),
+        },
+        breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "FAQ", path: "/faq" }]),
+      ])}
+    />
+  )}
+</Layout>

@@ -1,0 +1,34 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { BlogListing } from "@/components/BlogListing";
+import { getAuthors, searchArticles } from "@/lib/data";
+import { buildMetadata } from "@/lib/seo";
+
+const q = Astro.url.searchParams.get("q") ?? undefined;
+const pageStr = Astro.url.searchParams.get("page");
+const page = Number(pageStr) || 1;
+
+const [baseMeta, searchRes, authors] = await Promise.all([
+  buildMetadata({
+    path: "/blog",
+    title: "Health Articles",
+    description: "Educational health articles from Homeo-Healing. Medically reviewed information that does not replace advice from your doctor.",
+  }),
+  searchArticles({ q, page }).catch(() => ({ items: [], total: 0, pages: 1, page: 1 })),
+  getAuthors().catch(() => []),
+]);
+
+const meta = q || (pageStr && pageStr !== "1") ? { ...baseMeta, noIndex: true } : baseMeta;
+const authorNames = Object.fromEntries(authors.map((a) => [a.slug, a.name]));
+---
+
+<Layout meta={meta}>
+  <BlogListing
+    q={q}
+    items={searchRes.items}
+    total={searchRes.total}
+    pages={searchRes.pages}
+    current={searchRes.page}
+    authorNames={authorNames}
+  />
+</Layout>

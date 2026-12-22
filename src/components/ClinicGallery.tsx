@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import Image from "@/lib/compat/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronLeft, ChevronRight, Maximize2, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 export type GallerySectionImage = { src: string; alt: string; width: number; height: number };
 export type GallerySection = { id: string; title: string; blurb?: string; images: GallerySectionImage[] };
@@ -88,11 +88,7 @@ export function ClinicGallery({ sections }: { sections: GallerySection[] }) {
         transition={{ duration: 0.6, ease: EASE_OUT }}
         className="mx-auto max-w-3xl text-center mb-12"
       >
-        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800 border border-emerald-500/20 shadow-xs">
-          <Sparkles className="size-3.5 text-emerald-600 animate-pulse" />
-          Inside Our Clinics
-        </span>
-        <h2 id="g-photos" className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
+        <h2 id="g-photos" className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
           A Modern, Healing Environment
         </h2>
         <p className="mt-3 text-base text-ink-soft">
@@ -118,11 +114,10 @@ export function ClinicGallery({ sections }: { sections: GallerySection[] }) {
                 setActiveTab(tab.id);
                 setIndex(null);
               }}
-              className={`relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
-                isActive
-                  ? "text-white shadow-lg shadow-forest-900/20 scale-105"
-                  : "bg-white text-forest-800 border border-forest-800/10 shadow-xs hover:border-emerald-500/40 hover:bg-emerald-50/50"
-              }`}
+              className={`relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${isActive
+                ? "text-white shadow-lg shadow-forest-900/20 scale-105"
+                : "bg-white text-forest-800 border border-forest-800/10 shadow-xs hover:border-emerald-500/40 hover:bg-emerald-50/50"
+                }`}
             >
               {isActive && (
                 <motion.span
@@ -133,9 +128,8 @@ export function ClinicGallery({ sections }: { sections: GallerySection[] }) {
               )}
               <span className="relative z-10">{tab.label}</span>
               <span
-                className={`relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  isActive ? "bg-white/20 text-white" : "bg-sage-100 text-forest-800"
-                }`}
+                className={`relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold ${isActive ? "bg-white/20 text-white" : "bg-sage-100 text-forest-800"
+                  }`}
               >
                 {tab.count}
               </span>

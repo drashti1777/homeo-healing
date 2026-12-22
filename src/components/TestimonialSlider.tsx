@@ -1,26 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  Pause,
-  Play,
-  Quote,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Stethoscope,
-  UserCheck,
-} from "lucide-react";
+import { motion, useReducedMotion, type PanInfo } from "motion/react";
+import { ChevronLeft, ChevronRight, MapPin, Pause, Play, Quote } from "lucide-react";
 
 type Review = { name: string; location?: string; quote: string };
 
 const INTERVAL = 8500;
-const LONG = 550;
+const LONG = 420;
 
 const initials = (name: string) =>
   name
@@ -32,100 +19,81 @@ const initials = (name: string) =>
     .map((w) => w[0]?.toUpperCase())
     .join("");
 
-// Clinical tag helper
-function getReviewMeta(name: string, quote: string) {
-  if (name.includes("Chandrika") || quote.includes("Asthma")) {
-    return {
-      condition: "Bronchial Asthma & Milk Allergy",
-      category: "Specialist Care",
-      outcome: "Decreased hospitalizations from 2x/month to Asymptomatic; normal diet restored",
-      role: "MD - Anaesthesia",
-    };
-  }
-  if (name.includes("Kiya") || quote.includes("immunity")) {
-    return {
-      condition: "Pediatric Immunity Boosting",
-      category: "Pediatric Care",
-      outcome: "Effective immunity enhancement with natural zero-side-effect treatment",
-      role: "Parent Feedback",
-    };
-  }
-  if (name.includes("Rakesh") || quote.includes("neck pain")) {
-    return {
-      condition: "Chronic Neck Pain (10 Months)",
-      category: "Pain Relief",
-      outcome: "Relieved after 10 months of chronic pain; returned to normal lifestyle",
-      role: "Verified Patient",
-    };
-  }
-  if (name.includes("Ullas") || quote.includes("nasal") || quote.includes("allergic")) {
-    return {
-      condition: "Allergic Rhinitis, Cold & Cough",
-      category: "Respiratory Allergy",
-      outcome: "Severe nasal congestion completely cured through humble & precise consultation",
-      role: "MBA Graduate",
-    };
-  }
-  if (quote.includes("સાંધા") || name.includes("Zanzrukiya")) {
-    return {
-      condition: "15-Year Joint Pain Care (સાંધા નો દુખાવો)",
-      category: "Chronic Ortho",
-      outcome: "15 વર્ષ ના સાંધા ના દુખાવા માં અદ્ભુત રાહત અને ચોક્કસ નિદાન",
-      role: "Doctor / Senior Patient",
-    };
-  }
-  return {
-    condition: "Constitutional Homeopathy",
-    category: "Holistic Health",
-    outcome: "Personalized constitutional healing",
-    role: "Verified Patient",
-  };
+/** Shortest signed offset around a circular ring of length `total`. */
+function circularOffset(itemIndex: number, activeIndex: number, total: number): number {
+  let diff = itemIndex - activeIndex;
+  const half = total / 2;
+  if (diff > half) diff -= total;
+  if (diff < -half) diff += total;
+  return diff;
 }
 
 export function TestimonialSlider({
   reviews,
-  theme = "dark",
 }: {
   reviews: Review[];
   theme?: "dark" | "light";
 }) {
-  const isLight = theme === "light";
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(true);
 
-  const go = useCallback(
-    (dir: number) => {
+  const total = reviews.length;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const goTo = useCallback(
+    (nextIndex: number) => {
+      if (total === 0) return;
+      const wrapped = ((nextIndex % total) + total) % total;
       setExpanded(false);
       setProgress(0);
-      setIndex((i) => (i + dir + reviews.length) % reviews.length);
+      setIndex(wrapped);
     },
-    [reviews.length]
+    [total]
   );
 
-  // Auto-slide and progress animation
+  const step = useCallback(
+    (dir: number) => {
+      goTo(index + dir);
+    },
+    [goTo, index]
+  );
+
   useEffect(() => {
-    if (expanded || reviews.length < 2 || isPaused) return;
+    if (expanded || total < 2 || isPaused) return;
 
     const startTime = Date.now();
     const intervalId = setInterval(() => {
       const elapsed = Date.now() - startTime;
-      const pct = Math.min((elapsed / INTERVAL) * 100, 100);
-      setProgress(pct);
-
+      setProgress(Math.min((elapsed / INTERVAL) * 100, 100));
       if (elapsed >= INTERVAL) {
-        go(1);
+        step(1);
       }
     }, 50);
 
     return () => clearInterval(intervalId);
-  }, [index, expanded, go, reviews.length, isPaused]);
+  }, [index, expanded, step, total, isPaused]);
 
-  const activeReview = reviews[index] || reviews[0];
-  const isLong = activeReview.quote.length > LONG;
-  const activeMeta = getReviewMeta(activeReview.name, activeReview.quote);
+  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (total < 2) return;
+    if (info.offset.x < -45 || info.velocity.x < -300) {
+      step(1);
+    } else if (info.offset.x > 45 || info.velocity.x > 300) {
+      step(-1);
+    }
+  };
+
+  if (total === 0) return null;
 
   return (
     <div
@@ -135,326 +103,265 @@ export function TestimonialSlider({
       aria-roledescription="carousel"
       aria-label="Patient testimonials showcase"
     >
-      {/* Ambient Visual Glow behind the container */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute -top-8 -left-8 h-60 w-60 rounded-full blur-3xl -z-10 ${isLight ? "bg-emerald-100/50" : "bg-emerald-500/10"
-          }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute -bottom-8 -right-8 h-60 w-60 rounded-full blur-3xl -z-10 ${isLight ? "bg-emerald-100/30" : "bg-forest-700/20"
-          }`}
-      />
-
-      {/* Top Mobile/Tablet Quick-Selector Pills */}
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5 lg:hidden">
-        {reviews.map((item, idx) => {
-          const active = idx === index;
-          return (
-            <button
-              key={item.name}
-              type="button"
-              onClick={() => {
-                setExpanded(false);
-                setProgress(0);
-                setIndex(idx);
-              }}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200 ${active
-                ? isLight
-                  ? "bg-emerald-700 text-white shadow-sm scale-105"
-                  : "bg-emerald-400 text-forest-950 font-bold shadow-sm scale-105"
-                : isLight
-                  ? "bg-white text-forest-900 border border-forest-800/10 hover:bg-emerald-50"
-                  : "bg-white/10 text-white/80 hover:bg-white/20"
-                }`}
-            >
-              <span className="size-1.5 rounded-full bg-current" />
-              <span className="truncate max-w-[120px]">
-                {item.name.replace(/\(.*?\)/g, "").trim()}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Main Dual-Column Interactive Stage */}
-      <div className="grid gap-5 lg:grid-cols-12 items-start">
-        {/* Left Column: Spotlight Patient Story (7 of 12 columns) */}
+      {/* 3D Round-Robin Swipe Carousel Stage */}
+      <motion.div
+        drag={total > 1 ? "x" : false}
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.12}
+        onDragEnd={handleDragEnd}
+        className="relative mx-auto w-full overflow-hidden py-8 cursor-grab active:cursor-grabbing [perspective:1200px]"
+      >
+        {/* Height Anchor (invisible spacer matching active card min-height, expands smoothly when Read full story is open) */}
         <div
-          className={`relative lg:col-span-7 flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-6 transition-all duration-300 ${isLight
-            ? "bg-white shadow-lg shadow-forest-950/5 border border-forest-800/10"
-            : "bg-forest-950/90 text-white shadow-xl shadow-black/30 border border-forest-700/40"
-            }`}
+          className={`relative mx-auto flex items-center justify-center transition-all duration-300 ${
+            expanded ? "min-h-[490px] sm:min-h-[480px]" : "min-h-[395px] sm:min-h-[385px]"
+          }`}
         >
-          {/* Decorative Corner Watermark */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-4 right-5 text-emerald-500/20`}
-          >
-            <Sparkles className="size-6" />
-          </div>
+          {reviews.map((rev, i) => {
+            const offset = circularOffset(i, index, total);
+            const isCenter = offset === 0;
+            const isFlank = Math.abs(offset) === 1;
+            const isOuterFlank = Math.abs(offset) === 2;
+            const isVisibleDesktop = isCenter || isFlank || isOuterFlank;
+            const isLong = rev.quote.length > LONG;
 
-          <div>
-            {/* Top Bar: Star Rating & Verified Pill */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-forest-900/10 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="size-4 fill-emerald-500 text-emerald-500 drop-shadow-sm"
-                    />
-                  ))}
-                </div>
-                <span
-                  className={`text-xs font-bold ${isLight ? "text-forest-900" : "text-emerald-300"
-                    }`}
-                >
-                  5.0 / 5.0
-                </span>
-                <span
-                  className={`hidden sm:inline text-xs ${isLight ? "text-ink-soft" : "text-white/60"
-                    }`}
-                >
-                  · Verified Healing Story
-                </span>
-              </div>
+            // Compute circular 3D coordinates for all 5 visible cards around the ring
+            let xPct = "0%";
+            let scale = 1;
+            let opacity = 1;
+            let rotateY = 0;
+            let zIndex = 30;
 
-              {/* Condition Badge */}
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-500/20">
-                <ShieldCheck className="size-3.5 text-emerald-600 shrink-0" />
-                <span className="truncate max-w-[180px] sm:max-w-none">
-                  {activeMeta.condition}
-                </span>
-              </div>
-            </div>
+            if (!isCenter) {
+              if (isFlank) {
+                xPct = isDesktop ? (offset < 0 ? "-58%" : "58%") : offset < 0 ? "-105%" : "105%";
+                scale = isDesktop ? 0.88 : 0.9;
+                opacity = isDesktop ? 0.94 : 0;
+                rotateY = isDesktop ? (offset < 0 ? 7 : -7) : 0;
+                zIndex = 20;
+              } else if (isOuterFlank) {
+                xPct = isDesktop ? (offset < 0 ? "-109%" : "109%") : offset < 0 ? "-115%" : "115%";
+                scale = isDesktop ? 0.76 : 0.75;
+                opacity = isDesktop ? 0.88 : 0;
+                rotateY = isDesktop ? (offset < 0 ? 12 : -12) : 0;
+                zIndex = 10;
+              } else {
+                xPct = offset < 0 ? "-120%" : "120%";
+                scale = 0.6;
+                opacity = 0;
+                rotateY = offset < 0 ? 18 : -18;
+                zIndex = 0;
+              }
+            }
 
-            {/* Clinical Healing Outcome Callout */}
-            <div
-              className={`mt-4 flex items-start gap-3 rounded-xl p-3.5 border transition-colors ${isLight
-                ? "bg-emerald-50/70 border-emerald-500/20 text-emerald-950"
-                : "bg-emerald-900/25 border-emerald-500/30 text-emerald-200"
+            return (
+              <motion.div
+                key={rev.name}
+                initial={false}
+                animate={{
+                  x: xPct,
+                  scale,
+                  opacity,
+                  rotateY: reduce ? 0 : rotateY,
+                  zIndex,
+                }}
+                transition={
+                  reduce
+                    ? { duration: 0.15 }
+                    : { type: "spring", stiffness: 230, damping: 28, mass: 0.9 }
+                }
+                onClick={() => {
+                  if (!isCenter && (isFlank || isOuterFlank)) {
+                    goTo(i);
+                  }
+                }}
+                style={{
+                  zIndex,
+                  pointerEvents: isCenter || (isVisibleDesktop && isDesktop) ? "auto" : "none",
+                }}
+                aria-hidden={!isCenter && !(isVisibleDesktop && isDesktop)}
+                className={`absolute w-[94%] sm:w-[86%] lg:w-[34%] ${
+                  !isCenter && (isFlank || isOuterFlank) ? "cursor-pointer" : ""
                 }`}
-            >
-              <Sparkles className="size-4 shrink-0 text-emerald-600 mt-0.5" />
-              <div className="text-sm leading-relaxed">
-                <strong className="font-semibold block text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-0.5">
-                  Clinical Outcome Highlight:
-                </strong>
-                <span>{activeMeta.outcome}</span>
-              </div>
-            </div>
-
-            {/* Animated Testimonial Text */}
-            <div className="relative mt-5 min-h-[7rem]">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activeReview.name}
-                  initial={{ opacity: 0, y: reduce ? 0 : 8, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: reduce ? 0 : -8, scale: 0.99 }}
-                  transition={{ duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <blockquote
-                    className={`font-sans text-[15px] sm:text-base leading-relaxed not-italic ${isLight ? "text-forest-900 font-normal" : "text-white/90 font-light"
-                      } ${isLong && !expanded ? "line-clamp-5" : ""}`}
-                  >
-                    &ldquo;{activeReview.quote}&rdquo;
-                  </blockquote>
-
-                  {isLong && (
-                    <button
-                      type="button"
-                      onClick={() => setExpanded((e) => !e)}
-                      className="mt-2.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200 hover:underline"
-                    >
-                      <span>{expanded ? "Show less ↑" : "Read full patient story →"}</span>
-                    </button>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Bottom Card Footer: Author Details + Controls */}
-          <div className="mt-6 pt-4 border-t border-forest-900/10 flex flex-wrap items-center justify-between gap-3">
-            {/* Patient Avatar & Credentials */}
-            <div className="flex items-center gap-3">
-              <div
-                className={`flex size-11 items-center justify-center rounded-xl font-serif text-sm font-bold shadow-sm ring-1 ${isLight
-                  ? "bg-gradient-to-tr from-forest-900 to-emerald-700 text-white ring-emerald-100"
-                  : "bg-emerald-400 text-forest-950 ring-emerald-400/30"
-                  }`}
               >
-                {initials(activeReview.name)}
-              </div>
-              <div>
-                <h3
-                  className={`font-serif text-sm sm:text-base font-bold leading-tight ${isLight ? "text-forest-950" : "text-white"
-                    }`}
-                >
-                  {activeReview.name}
-                </h3>
-                <p
-                  className={`text-xs mt-0.5 flex items-center gap-1.5 ${isLight ? "text-ink-soft" : "text-white/70"
-                    }`}
-                >
-                  <UserCheck className="size-3 text-emerald-600" />
-                  <span>
-                    {activeReview.location
-                      ? `${activeReview.location} · ${activeMeta.role}`
-                      : activeMeta.role}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {/* Playback & Navigation Controls */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setIsPaused((p) => !p)}
-                aria-label={isPaused ? "Resume auto play" : "Pause auto play"}
-                className={`grid size-8 place-items-center rounded-full border transition-all duration-200 active:scale-95 ${isLight
-                  ? "border-forest-900/15 bg-sand-50/60 text-forest-800 hover:bg-emerald-50 hover:text-emerald-800"
-                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                <div
+                  className={`relative flex flex-col justify-between overflow-hidden rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-8 transition-shadow duration-300 ${
+                    isCenter
+                      ? "border border-[#29236E]/18 bg-gradient-to-br from-[#FAF9F4] via-[#F5EFF7] to-[#FAF9F4] text-[#34443A] shadow-2xl shadow-[#29236E]/10 min-h-[340px]"
+                      : "border border-forest-800/12 bg-[#EDF3E7] text-[#34443A] shadow-md hover:border-[#8CC63E]/50 min-h-[320px]"
                   }`}
-                title={isPaused ? "Play" : "Pause"}
-              >
-                {isPaused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                aria-label="Previous testimonial"
-                className={`grid size-8 place-items-center rounded-full border transition-all duration-200 active:scale-95 ${isLight
-                  ? "border-forest-900/15 bg-sand-50/60 text-forest-800 hover:bg-emerald-50 hover:text-emerald-800"
-                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                  }`}
-              >
-                <ChevronLeft className="size-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => go(1)}
-                aria-label="Next testimonial"
-                className={`grid size-8 place-items-center rounded-full border transition-all duration-200 active:scale-95 ${isLight
-                  ? "border-forest-900/15 bg-sand-50/60 text-forest-800 hover:bg-emerald-50 hover:text-emerald-800"
-                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                  }`}
-              >
-                <ChevronRight className="size-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Interactive Patient Stories Deck (5 of 12 columns, Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col gap-2 sticky top-24 lg:top-28 self-start">
-          <div className="flex items-center justify-between px-1 mb-0.5">
-            <span
-              className={`text-xs font-bold uppercase tracking-wider ${isLight ? "text-forest-900" : "text-emerald-300"
-                }`}
-            >
-              All Patient Stories ({reviews.length})
-            </span>
-            <span
-              className={`text-[11px] font-semibold ${isLight ? "text-ink-soft" : "text-white/60"
-                }`}
-            >
-              Click to view case
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {reviews.map((rev, i) => {
-              const active = i === index;
-              const meta = getReviewMeta(rev.name, rev.quote);
-
-              return (
-                <motion.button
-                  key={rev.name}
-                  type="button"
-                  onClick={() => {
-                    setExpanded(false);
-                    setProgress(0);
-                    setIndex(i);
-                  }}
-                  whileHover={{ x: 3, transition: { duration: 0.15 } }}
-                  className={`group relative text-left rounded-lg p-2 transition-all duration-200 overflow-hidden ${active
-                    ? isLight
-                      ? "bg-white border border-emerald-500 shadow-sm ring-1 ring-emerald-500/20"
-                      : "bg-forest-900/90 border border-emerald-400 shadow-sm text-white"
-                    : isLight
-                      ? "bg-white/80 border border-forest-800/10 hover:bg-white hover:border-emerald-500/40"
-                      : "bg-white/5 border border-white/10 text-white/80 hover:bg-white/10"
-                    }`}
                 >
-                  {/* Active Card Progress Bar Indicator */}
-                  {active && !isPaused && (
+                  <div>
+                    {/* Header Row */}
                     <div
-                      className="absolute bottom-0 left-0 h-0.5 bg-emerald-500/80 transition-all duration-75"
-                      style={{ width: `${progress}%` }}
-                    />
-                  )}
-
-                  <div className="flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`flex size-8 items-center justify-center rounded-lg text-xs font-bold ${active
-                          ? "bg-emerald-600 text-white"
-                          : isLight
-                            ? "bg-sage-100 text-forest-900 group-hover:bg-emerald-100"
-                            : "bg-white/10 text-white"
+                      className={`flex items-center justify-between gap-4 pb-4 border-b ${
+                        isCenter ? "border-[#29236E]/12" : "border-forest-800/10"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`flex size-9 items-center justify-center rounded-xl shadow-xs ${
+                            isCenter
+                              ? "bg-[#EDF3E7] text-[#557D2C] border border-[#8CC63E]/35"
+                              : "bg-[#8CC63E]/20 text-[#557D2C]"
                           }`}
-                      >
-                        {initials(rev.name)}
-                      </div>
-                      <div>
-                        <h4
-                          className={`text-xs sm:text-sm font-bold leading-tight ${active
-                            ? isLight
-                              ? "text-forest-950"
-                              : "text-white"
-                            : isLight
-                              ? "text-forest-900"
-                              : "text-white/90"
-                            }`}
                         >
-                          {rev.name}
-                        </h4>
-                        <p
-                          className={`text-xs mt-0.5 truncate max-w-[170px] ${active ? "text-emerald-700 dark:text-emerald-300 font-semibold" : "text-ink-soft dark:text-white/60"
+                          <Quote className="size-4 fill-current" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <span
+                            className={`block text-[11px] font-bold uppercase tracking-[0.16em] ${
+                              isCenter ? "text-[#557D2C]" : "text-[#29236E]/65"
                             }`}
-                        >
-                          {meta.condition}
-                        </p>
+                          >
+                            Patient Story
+                          </span>
+                          <span
+                            className={`text-xs font-medium ${
+                              isCenter ? "text-[#4e5f54]" : "text-ink-soft"
+                            }`}
+                          >
+                            {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                          </span>
+                        </div>
                       </div>
+
+                      {isCenter && total > 1 && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsPaused((p) => !p);
+                          }}
+                          aria-label={isPaused ? "Resume auto play" : "Pause auto play"}
+                          className="grid size-8 place-items-center rounded-full border border-[#29236E]/20 bg-white/80 text-[#29236E] transition-colors duration-200 hover:bg-[#557D2C] hover:border-[#557D2C] hover:text-white cursor-pointer"
+                          title={isPaused ? "Play" : "Pause"}
+                        >
+                          {isPaused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+                        </button>
+                      )}
                     </div>
 
-                    <div className="flex flex-col items-end gap-1">
-                      {active ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                          Active
-                        </span>
-                      ) : (
-                        <div className="flex items-center gap-0.5 text-emerald-500">
-                          {[...Array(5)].map((_, s) => (
-                            <Star key={s} className="size-2.5 fill-emerald-500 text-emerald-500" />
-                          ))}
-                        </div>
+                    {/* Quote */}
+                    <div className="mt-5">
+                      <blockquote
+                        onWheel={isCenter && expanded ? (e) => e.stopPropagation() : undefined}
+                        onTouchStart={isCenter && expanded ? (e) => e.stopPropagation() : undefined}
+                        onPointerDown={isCenter && expanded ? (e) => e.stopPropagation() : undefined}
+                        className={`text-sm sm:text-base leading-[1.75] ${
+                          isCenter ? "text-[#34443A]" : "text-ink-soft"
+                        } ${
+                          !isCenter
+                            ? "line-clamp-4"
+                            : isLong && !expanded
+                              ? "line-clamp-5"
+                              : isLong && expanded
+                                ? "max-h-[210px] sm:max-h-[230px] overflow-y-auto pr-2 overscroll-contain touch-pan-y"
+                                : ""
+                        }`}
+                      >
+                        &ldquo;{rev.quote}&rdquo;
+                      </blockquote>
+
+                      {isCenter && isLong && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpanded((v) => !v);
+                          }}
+                          className="mt-2.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#557D2C] hover:text-[#29236E] hover:underline cursor-pointer"
+                        >
+                          <span>{expanded ? "Show less" : "Read full story"}</span>
+                        </button>
                       )}
                     </div>
                   </div>
-                </motion.button>
+
+                  {/* Attribution */}
+                  <div
+                    className={`mt-6 pt-4 border-t flex items-center gap-3 ${
+                      isCenter ? "border-[#29236E]/12" : "border-forest-800/10"
+                    }`}
+                  >
+                    <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#29236E] font-heading text-xs sm:text-sm font-bold text-white">
+                      {initials(rev.name)}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate font-heading text-sm sm:text-base font-semibold leading-tight text-[#29236E]">
+                        {rev.name}
+                      </h3>
+                      {rev.location && (
+                        <p
+                          className={`mt-0.5 flex items-center gap-1 text-xs truncate ${
+                            isCenter ? "text-[#557D2C]" : "text-ink-soft"
+                          }`}
+                        >
+                          <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                          <span>{rev.location}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Auto-Play Progress Line */}
+                  {isCenter && !isPaused && !expanded && total > 1 && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-0 h-[3px] bg-[#8CC63E] transition-all duration-75"
+                      style={{ width: `${progress}%` }}
+                    />
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* Bottom Round Controls & Pill Selector */}
+      {total > 1 && (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            aria-label="Previous testimonial"
+            className="grid size-10 place-items-center rounded-full border border-forest-800/20 bg-white text-forest-800 shadow-xs transition-all duration-200 hover:bg-forest-800 hover:border-forest-800 hover:text-white cursor-pointer"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {reviews.map((rev, idx) => {
+              const active = idx === index;
+              return (
+                <button
+                  key={rev.name}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  aria-label={`View testimonial from ${rev.name}`}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                    active
+                      ? "bg-emerald-500 text-forest-950 shadow-sm scale-105"
+                      : "bg-[#EDF3E7] text-forest-800 border border-forest-800/15 hover:border-emerald-500/60"
+                  }`}
+                >
+                  {rev.name.replace(/\(.*?\)/g, "").trim()}
+                </button>
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => step(1)}
+            aria-label="Next testimonial"
+            className="grid size-10 place-items-center rounded-full border border-forest-800/20 bg-white text-forest-800 shadow-xs transition-all duration-200 hover:bg-forest-800 hover:border-forest-800 hover:text-white cursor-pointer"
+          >
+            <ChevronRight className="size-4" />
+          </button>
         </div>
-      </div>
+      )}
     </div>
   );
 }

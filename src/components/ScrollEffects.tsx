@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/compat/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * One place for all GSAP scroll animation. Pages only add data attributes:
- *   data-reveal [data-delay]   fade/slide in
- *   data-split                 word-by-word headline reveal (plain-text headings only)
- *   data-clip [data-delay]     image wipes in from the bottom
- *   data-parallax="0.1"        image drift inside an overflow-hidden parent
- *   data-count data-suffix     counter (verified numbers only)
+ * One place for all GSAP scroll animation across every page:
+ *   - Explicit attributes: [data-reveal], [data-split], [data-clip], [data-parallax], [data-count]
+ *   - Global font & image scroll-reveal enhancement across all pages without mutating React-managed text nodes.
  */
 export function ScrollEffects() {
   const pathname = usePathname();
@@ -20,132 +17,207 @@ export function ScrollEffects() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const restore: Array<() => void> = [];
+    let ctx: gsap.Context | undefined;
 
-    const ctx = gsap.context(() => {
-      document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
-        if (el.children.length > 0) {
+    const raf = requestAnimationFrame(() => {
+      ctx = gsap.context(() => {
+        document.querySelectorAll<HTMLElement>("[data-split], [data-blur-words]").forEach((el) => {
+          const original = el.innerHTML;
+          const words: HTMLElement[] = [];
+
+          const wrapTextNodes = (node: Node) => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              const text = node.textContent ?? "";
+              if (!text.trim()) return;
+              const frag = document.createDocumentFragment();
+              text.split(/(\s+)/).forEach((token) => {
+                if (!token) return;
+                if (/^\s+$/.test(token)) {
+                  frag.append(document.createTextNode(token));
+                } else {
+                  const inner = document.createElement("span");
+                  inner.className = "blur-word";
+                  inner.textContent = token;
+                  frag.append(inner);
+                  words.push(inner);
+                }
+              });
+              node.parentNode?.replaceChild(frag, node);
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+              Array.from(node.childNodes).forEach(wrapTextNodes);
+            }
+          };
+
+          wrapTextNodes(el);
           el.style.visibility = "visible";
-          return;
-        }
-        const text = el.textContent ?? "";
-        const original = el.innerHTML;
-        el.setAttribute("aria-label", text);
-        el.replaceChildren();
-        const words: HTMLElement[] = [];
-        text.split(/\s+/).filter(Boolean).forEach((w, i, all) => {
-          const mask = document.createElement("span");
-          mask.className = "split-mask";
-          mask.setAttribute("aria-hidden", "true");
-          const inner = document.createElement("span");
-          inner.className = "split-word";
-          inner.textContent = w;
-          mask.append(inner);
-          el.append(mask);
-          if (i < all.length - 1) el.append(" ");
-          words.push(inner);
-        });
-        el.style.visibility = "visible";
-        const isMobile = window.innerWidth < 768;
-        const splitShift = isMobile ? -14 : -30;
-        gsap.fromTo(
-          words,
-          { x: splitShift, opacity: 0 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.8,
-            ease: "power3.out",
-            stagger: 0.05,
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-            clearProps: "transform",
-          },
-        );
-        restore.push(() => {
-          el.innerHTML = original;
-          el.removeAttribute("aria-label");
-        });
-      });
 
-      document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el, i) => {
-        const isMobile = window.innerWidth < 768;
-        const shift = isMobile ? 20 : 50;
-        const rect = el.getBoundingClientRect();
-        const screenMid = window.innerWidth / 2;
-        const elMid = rect.left + rect.width / 2;
+          if (words.length === 0) return;
 
-        let fromX = -shift;
-        if (elMid > screenMid + 40) {
-          fromX = shift;
-        } else if (elMid < screenMid - 40) {
-          fromX = -shift;
-        } else {
-          fromX = i % 2 === 0 ? -shift : shift;
-        }
-
-        gsap.fromTo(
-          el,
-          { opacity: 0, x: fromX },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            delay: Number(el.dataset.delay ?? 0),
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-            clearProps: "transform",
-          },
-        );
-      });
-
-      document.querySelectorAll<HTMLElement>("[data-clip]").forEach((el, i) => {
-        const fromLeft = i % 2 === 0;
-        const initialClip = fromLeft ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)";
-        gsap.fromTo(
-          el,
-          { clipPath: initialClip },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.2,
-            ease: "power4.inOut",
-            delay: Number(el.dataset.delay ?? 0),
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
-            onComplete: () => {
-              el.style.clipPath = "none";
+          gsap.fromTo(
+            words,
+            { opacity: 0, filter: "blur(8px)", y: 5 },
+            {
+              opacity: 1,
+              filter: "blur(0px)",
+              y: 0,
+              duration: 0.6,
+              ease: "power3.out",
+              stagger: 0.045,
+              scrollTrigger: { trigger: el, start: "top 92%", once: true },
+              clearProps: "filter,transform",
             },
-          },
-        );
-      });
+          );
+          restore.push(() => {
+            el.innerHTML = original;
+          });
+        });
 
-      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
-        const amount = Number(el.dataset.parallax ?? 0.1) * 100;
-        gsap.fromTo(
-          el,
-          { yPercent: -amount },
-          { yPercent: amount, ease: "none", scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true } },
-        );
-      });
+        document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el, i) => {
+          const isMobile = window.innerWidth < 768;
+          const shift = isMobile ? 20 : 40;
+          const rect = el.getBoundingClientRect();
+          const screenMid = window.innerWidth / 2;
+          const elMid = rect.left + rect.width / 2;
 
-      document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
-        const end = Number(el.dataset.count);
-        const suffix = el.dataset.suffix ?? "";
-        if (!Number.isFinite(end)) return;
-        const state = { v: 0 };
-        el.textContent = `0${suffix}`;
-        gsap.to(state, {
-          v: end, duration: 1.8, ease: "power2.out",
-          onUpdate: () => { el.textContent = `${Math.round(state.v).toLocaleString("en")}${suffix}`; },
-          scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          let fromX = -shift;
+          if (elMid > screenMid + 40) fromX = shift;
+          else if (elMid < screenMid - 40) fromX = -shift;
+          else fromX = i % 2 === 0 ? -shift : shift;
+
+          gsap.fromTo(
+            el,
+            { opacity: 0, x: fromX },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 0.85,
+              ease: "power3.out",
+              delay: Number(el.dataset.delay ?? 0),
+              scrollTrigger: { trigger: el, start: "top 92%", once: true },
+              clearProps: "transform",
+            },
+          );
+        });
+
+        document.querySelectorAll<HTMLElement>("[data-clip]").forEach((el, i) => {
+          const fromLeft = i % 2 === 0;
+          const initialClip = fromLeft ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)";
+          gsap.fromTo(
+            el,
+            { clipPath: initialClip },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              duration: 1.1,
+              ease: "power4.inOut",
+              delay: Number(el.dataset.delay ?? 0),
+              scrollTrigger: { trigger: el, start: "top 90%", once: true },
+              onComplete: () => {
+                el.style.clipPath = "none";
+              },
+            },
+          );
+        });
+
+        document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
+          const amount = Number(el.dataset.parallax ?? 0.1) * 100;
+          gsap.fromTo(
+            el,
+            { yPercent: -amount },
+            {
+              yPercent: amount,
+              ease: "none",
+              scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true },
+            },
+          );
+        });
+
+        document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+          const end = Number(el.dataset.count);
+          const suffix = el.dataset.suffix ?? "";
+          if (!Number.isFinite(end)) return;
+          const state = { v: 0 };
+          el.textContent = `0${suffix}`;
+          gsap.to(state, {
+            v: end,
+            duration: 1.8,
+            ease: "power2.out",
+            onUpdate: () => {
+              el.textContent = `${Math.round(state.v).toLocaleString("en")}${suffix}`;
+            },
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          });
+        });
+
+        // Global subtle typography reveal for headings & paragraphs on any page not already animated by Framer Motion / data-* attributes
+        document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main section p").forEach((el) => {
+          if (
+            el.hasAttribute("data-split") ||
+            el.hasAttribute("data-blur-words") ||
+            el.hasAttribute("data-reveal") ||
+            el.closest("[data-reveal], [data-split], [data-blur-words], [style*='opacity'], [style*='transform'], nav, button, [role='region'], [role='dialog']")
+          ) {
+            return;
+          }
+          const cs = window.getComputedStyle(el);
+          if (Number(cs.opacity) < 0.95 || cs.transform !== "none") return;
+
+          gsap.fromTo(
+            el,
+            { opacity: 0, y: 16 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.7,
+              ease: "power3.out",
+              scrollTrigger: { trigger: el, start: "top 94%", once: true },
+              clearProps: "transform,opacity",
+            },
+          );
+        });
+
+        // Global subtle zoom-settle reveal for content images across all pages (preserving marquee tracks, QR codes, and Motion wrappers)
+        document.querySelectorAll<HTMLImageElement>("main img").forEach((img) => {
+          if (
+            img.closest(".hero-ticker-track, [style*='opacity'], [style*='transform'], button, nav, [role='dialog'], [role='region']") ||
+            img.hasAttribute("data-clip") ||
+            img.src.includes("/pay/")
+          ) {
+            return;
+          }
+          const cs = window.getComputedStyle(img);
+          if (Number(cs.opacity) < 0.95) return;
+
+          gsap.fromTo(
+            img,
+            { opacity: 0, scale: 1.06 },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.85,
+              ease: "power3.out",
+              scrollTrigger: { trigger: img, start: "top 95%", once: true },
+              onStart: () => {
+                img.dataset.animating = "1";
+              },
+              onComplete: () => {
+                delete img.dataset.animating;
+              },
+              clearProps: "transform,opacity",
+            },
+          );
         });
       });
+
+      ScrollTrigger.refresh();
     });
 
-    // Late layout shifts (fonts, images) change trigger positions.
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
 
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("load", refresh);
-      ctx.revert();
+      ctx?.revert();
       restore.forEach((fn) => fn());
     };
   }, [pathname]);

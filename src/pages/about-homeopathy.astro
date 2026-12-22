@@ -1,0 +1,40 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { Disclaimer, EmergencyNotice, PageHero } from "@/components/ui";
+import { HOMEOPATHY_SECTIONS } from "@/content/site";
+import { buildMetadata } from "@/lib/seo";
+
+const meta = await buildMetadata({
+  path: "/about-homeopathy",
+  title: "About Homeopathy: What It Is and What the Evidence Says",
+  description: "A balanced, educational introduction to homeopathy: how it works in theory, what the scientific evidence says, and how to use it safely.",
+});
+---
+
+<Layout meta={meta}>
+  <PageHero
+    eyebrow="Educational guide"
+    title="Understanding homeopathy"
+    intro="A balanced overview of what homeopathy is, what research says, and how to use it safely alongside conventional care."
+    crumbs={[{ label: "About Homeopathy" }]}
+    bannerImage="/gallery/hero-homeo-herbs.webp"
+  />
+  <section class="section">
+    <div class="wrap-narrow space-y-14">
+      {HOMEOPATHY_SECTIONS.map((s) => (
+        <article>
+          <h2 data-split class="text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal">{s.title}</h2>
+          <div class="mt-5 space-y-4 text-lg text-ink-soft" data-reveal>
+            {s.body.map((p) => <p>{p}</p>)}
+          </div>
+        </article>
+      ))}
+      <EmergencyNotice />
+      <Disclaimer />
+      <div class="flex flex-wrap gap-4" data-reveal>
+        <a href="/book-appointment" class="btn btn-primary">Request an appointment</a>
+        <a href="/faq" class="btn btn-ghost">Read the FAQ</a>
+      </div>
+    </div>
+  </section>
+</Layout>

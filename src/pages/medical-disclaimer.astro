@@ -1,0 +1,16 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { LegalPage } from "@/components/LegalPage";
+import { DISCLAIMER } from "@/content/legal";
+import { buildMetadata } from "@/lib/seo";
+
+const meta = await buildMetadata({
+  path: DISCLAIMER.path,
+  title: DISCLAIMER.title,
+  description: DISCLAIMER.description,
+});
+---
+
+<Layout meta={meta}>
+  <LegalPage doc={DISCLAIMER} />
+</Layout>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/lib/compat/image";
+import Link from "@/lib/compat/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, ChevronRight, Sparkles } from "lucide-react";
 import type { TreatmentDoc } from "@/lib/data";

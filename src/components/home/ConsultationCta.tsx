@@ -1,22 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, CalendarCheck, Clock, Mail, MapPin, PhoneCall } from "lucide-react";
+import { Mail, MapPin, PhoneCall } from "lucide-react";
+import { BrandButton } from "@/components/BrandButton";
+import { BlurText } from "@/components/BlurText";
 
 export function ConsultationCta() {
   return (
-    <section className="section py-16 lg:py-24 bg-white text-forest-950 relative overflow-hidden">
-      {/* Decorative ambient background with delicate mint & brand glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 right-1/4 h-96 w-96 rounded-full bg-emerald-100/60 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-sand-100/80 blur-3xl"
-      />
-
+    <section className="section py-14 lg:py-20 bg-[#FAF9F4] text-forest-950 relative overflow-hidden">
       <div className="wrap relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -25,43 +16,51 @@ export function ConsultationCta() {
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto max-w-4xl text-center space-y-6"
         >
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 border border-emerald-500/20 shadow-xs">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-block text-xs font-bold uppercase tracking-[0.18em] text-accent">
             Dr. Neeta&apos;s Homeo Health Care
           </span>
 
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-forest-950 leading-tight">
-            Consult Us Now
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-semibold text-forest-800 leading-tight">
+            <BlurText>Consult Us Now</BlurText>
           </h2>
 
           <p className="text-base sm:text-lg text-ink-soft max-w-2xl mx-auto leading-relaxed">
-            Our Mission Of Compassion. Our Vision Of Excellence. Book an appointment or contact Dr. Neeta Parmar directly.
+            <BlurText delay={0.1} stagger={0.025} duration={0.48}>
+              Our Mission Of Compassion. Our Vision Of Excellence. Book an appointment or contact Dr. Neeta Parmar directly.
+            </BlurText>
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href="/book-appointment"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-forest-800 px-8 py-4 text-sm sm:text-base font-semibold text-white shadow-xl shadow-forest-900/20 transition-all duration-200 hover:bg-emerald-500 hover:text-forest-950 hover:shadow-emerald-500/25 hover:-translate-y-0.5 active:bg-emerald-600 active:text-forest-950 active:scale-95 cursor-pointer"
-            >
-              <CalendarCheck className="size-4 text-emerald-400 transition-colors group-hover:text-forest-950" />
-              <span>Book an appointment</span>
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </Link>
+            <BrandButton href="/book-appointment" variant="primary" size="lg">
+              Book an appointment
+            </BrandButton>
 
-            <a
+            <BrandButton
               href="tel:+918160602060"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-forest-800/20 bg-white px-7 py-4 text-sm sm:text-base font-semibold text-forest-800 shadow-sm transition-all duration-200 hover:bg-emerald-500 hover:text-forest-950 hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/25 hover:-translate-y-0.5 active:bg-emerald-600 active:text-forest-950 active:scale-95 cursor-pointer"
+              variant="outline"
+              size="lg"
+              icon={<PhoneCall className="size-4" />}
+              showArrow={false}
             >
-              <PhoneCall className="size-4 text-emerald-600 transition-colors group-hover:text-forest-950" />
-              <span>+91 81606 02060</span>
-            </a>
+              +91 81606 02060
+            </BrandButton>
+
+            <BrandButton
+              href="mailto:drneetahomeohealing@gmail.com"
+              variant="outline"
+              size="lg"
+              icon={<Mail className="size-4" />}
+              showArrow={false}
+            >
+              drneetahomeohealing@gmail.com
+            </BrandButton>
           </div>
 
           {/* Quick Clinic Branches Info Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 pt-8 text-left">
+          <div className="grid gap-6 sm:grid-cols-2 pt-10 text-left">
             <motion.div
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="rounded-3xl border border-forest-800/10 bg-sage-50/70 p-5.5 transition-all hover:border-emerald-500/40 hover:bg-sage-50 hover:shadow-xl hover:shadow-forest-900/5"
+              className="rounded-3xl border border-[#29236E]/12 bg-[#EDF3E7] p-6 sm:p-7 transition-all hover:border-[#8CC63E]/50 hover:shadow-md"
             >
               <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold uppercase tracking-wider">
                 <div className="flex size-6 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-xs">
@@ -76,7 +75,7 @@ export function ConsultationCta() {
 
             <motion.div
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="rounded-3xl border border-forest-800/10 bg-sage-50/70 p-5.5 transition-all hover:border-emerald-500/40 hover:bg-sage-50 hover:shadow-xl hover:shadow-forest-900/5"
+              className="rounded-3xl border border-[#29236E]/12 bg-[#EDF3E7] p-6 sm:p-7 transition-all hover:border-[#8CC63E]/50 hover:shadow-md"
             >
               <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold uppercase tracking-wider">
                 <div className="flex size-6 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-xs">

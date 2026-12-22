@@ -1,0 +1,64 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import NotFoundSection from "@/components/NotFoundSection.astro";
+import { categoryLabel } from "@/components/BlogCard";
+import { BlogListing } from "@/components/BlogListing";
+import { getAuthors, searchArticles } from "@/lib/data";
+import { SITE_URL } from "@/lib/env";
+import { buildMetadata } from "@/lib/seo";
+import { ARTICLE_CATEGORIES } from "@/lib/validators";
+
+const category = Astro.params.category ?? "";
+const isCategory = (c: string): c is (typeof ARTICLE_CATEGORIES)[number] =>
+  (ARTICLE_CATEGORIES as readonly string[]).includes(c);
+
+const valid = isCategory(category);
+if (!valid) {
+  Astro.response.status = 404;
+}
+
+const q = Astro.url.searchParams.get("q") ?? undefined;
+const pageStr = Astro.url.searchParams.get("page");
+const page = Number(pageStr) || 1;
+
+const [baseMeta, searchRes, authors] = valid
+  ? await Promise.all([
+      buildMetadata({
+        path: `/blog/category/${category}`,
+        title: `${categoryLabel(category)} | Health Articles`,
+        description: `Educational health articles about ${categoryLabel(category).toLowerCase()} from Homeo-Healing.`,
+      }),
+      searchArticles({ q, category, page }).catch(() => ({ items: [], total: 0, pages: 1, page: 1 })),
+      getAuthors().catch(() => []),
+    ])
+  : [
+      {
+        title: "Not found",
+        description: "Category not found.",
+        canonical: `${SITE_URL}/blog/category/${category}`,
+        type: "website" as const,
+        noIndex: true,
+      },
+      { items: [], total: 0, pages: 1, page: 1 },
+      [],
+    ];
+
+const meta = valid && (q || (pageStr && pageStr !== "1")) ? { ...baseMeta, noIndex: true } : baseMeta;
+const authorNames = Object.fromEntries(authors.map((a) => [a.slug, a.name]));
+---
+
+<Layout meta={meta}>
+  {!valid ? (
+    <NotFoundSection />
+  ) : (
+    <BlogListing
+      category={category}
+      q={q}
+      items={searchRes.items}
+      total={searchRes.total}
+      pages={searchRes.pages}
+      current={searchRes.page}
+      authorNames={authorNames}
+    />
+  )}
+</Layout>

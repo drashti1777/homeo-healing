@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/lib/compat/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Award, Compass, HeartPulse, Pill, Sparkles, Stethoscope, Target } from "lucide-react";
+import { Award, Compass, HeartPulse, Pill, Stethoscope, Target } from "lucide-react";
 
 const ICONS = { Pill, Stethoscope, Award, Target, HeartPulse };
 
@@ -122,12 +122,6 @@ export function BestShowcase({ tabs }: { tabs: BestTab[] }) {
             aria-hidden="true"
             className="hidden sm:block absolute inset-0 bg-gradient-to-t from-forest-950/70 via-forest-950/20 to-transparent pointer-events-none"
           />
-
-          {/* Top Floating Badge */}
-          <div className="absolute top-3 sm:top-5 left-3 sm:left-5 z-10 flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/95 px-3 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold text-forest-950 backdrop-blur-md shadow-md border border-white/40">
-            <Sparkles className="size-3 sm:size-3.5 text-emerald-600" />
-            <span>Practice Feature</span>
-          </div>
 
           {/* Top Right Counter */}
           <div className="absolute top-3 sm:top-5 right-3 sm:right-5 z-10 flex items-center gap-1.5 rounded-full bg-forest-950/80 px-3 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold text-white border border-white/20 backdrop-blur-md">

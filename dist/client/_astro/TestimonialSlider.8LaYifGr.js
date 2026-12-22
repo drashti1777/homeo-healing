@@ -1,0 +1,1 @@
+"use client";export{t as TestimonialSlider}from"./TestimonialSlider.CungiIwp.js";

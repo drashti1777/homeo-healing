@@ -22,7 +22,7 @@ import {
   Sunrise,
   Moon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/lib/compat/link";
 import {
   appointmentSchema,
   BRANCHES,

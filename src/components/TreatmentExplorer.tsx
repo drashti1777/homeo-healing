@@ -1,11 +1,11 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Image from "@/lib/compat/image";
+import Link from "@/lib/compat/link";
+import { usePathname, useRouter, useSearchParams } from "@/lib/compat/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronRight, Search, ShieldAlert, Sparkles, X } from "lucide-react";
+import { Search, ShieldAlert, X } from "lucide-react";
 import { TreatmentIcon } from "./TreatmentIcon";
 
 export type ExplorerItem = {
@@ -21,10 +21,15 @@ export type ExplorerItem = {
 };
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N} ]/gu, " ");
-
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-export function TreatmentExplorer({ items, groups }: { items: ExplorerItem[]; groups: { key: string; label: string }[] }) {
+export function TreatmentExplorer({
+  items,
+  groups,
+}: {
+  items: ExplorerItem[];
+  groups: { key: string; label: string }[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -32,7 +37,6 @@ export function TreatmentExplorer({ items, groups }: { items: ExplorerItem[]; gr
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [group, setGroup] = useState(params.get("group") ?? "all");
   const deferred = useDeferredValue(query);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const tabsRef = useRef<HTMLDivElement>(null);
   const groupBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -66,9 +70,7 @@ export function TreatmentExplorer({ items, groups }: { items: ExplorerItem[]; gr
     if (!el) return;
     const x = e.pageX - el.offsetLeft;
     const walk = x - startX.current;
-    if (Math.abs(walk) > 4) {
-      dragged.current = true;
-    }
+    if (Math.abs(walk) > 4) dragged.current = true;
     el.scrollLeft = scrollLeft.current - walk;
   };
 
@@ -100,106 +102,134 @@ export function TreatmentExplorer({ items, groups }: { items: ExplorerItem[]; gr
       .filter((x): x is { t: ExplorerItem; matched: string[] } => x !== null);
   }, [items, group, deferred]);
 
-  const counts = useMemo(() => Object.fromEntries(groups.map((g) => [g.key, items.filter((i) => i.group === g.key).length])), [items, groups]);
-  const reset = () => { setQuery(""); setGroup("all"); };
+  const counts = useMemo(
+    () => Object.fromEntries(groups.map((g) => [g.key, items.filter((i) => i.group === g.key).length])),
+    [items, groups],
+  );
+  const reset = () => {
+    setQuery("");
+    setGroup("all");
+  };
 
   return (
     <div>
-      {/* Sticky Search & Filter Header with Slow Elegant Entrance Animation */}
+      {/* Animated Search & Filter Bar with Sliding Spring Pill */}
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: EASE_OUT }}
-        className="sticky top-16 sm:top-20 z-20 -mx-1 sm:mx-0 rounded-2xl sm:rounded-[2rem] bg-white/95 p-2.5 sm:p-3 shadow-xl shadow-forest-950/5 border border-forest-800/10 backdrop-blur-md"
+        initial={reduce ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-20px" }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+        className="rounded-3xl border border-forest-800/12 bg-[#EDF3E7]/85 p-3 sm:p-4 shadow-sm"
       >
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 sm:left-5 top-1/2 size-4.5 sm:size-5 -translate-y-1/2 text-forest-700" aria-hidden="true" />
-          <label htmlFor="treatment-search" className="sr-only">Search treatment categories and conditions</label>
-          <input
-            id="treatment-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any condition, e.g. asthma, migraine..."
-            autoComplete="off"
-            className="w-full rounded-xl sm:rounded-2xl border border-forest-800/15 bg-white py-2.5 sm:py-3.5 pl-11 sm:pl-14 pr-10 sm:pr-12 text-xs sm:text-base text-ink placeholder:text-ink-soft/70 shadow-xs focus:border-forest-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear search query"
-              className="absolute right-3.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-sage-100 hover:text-forest-900 transition-colors"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* Category Group Tabs with Animated Sliding Pill */}
-        <div
-          ref={tabsRef}
-          role="group"
-          aria-label="Filter by category group"
-          onMouseDown={onMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={onMouseUp}
-          onMouseLeave={onMouseUp}
-          style={{ WebkitOverflowScrolling: "touch" }}
-          className="mt-3 flex min-w-0 w-full max-w-full gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x cursor-grab active:cursor-grabbing"
-        >
-          {[{ key: "all", label: "All Categories", n: items.length }, ...groups.filter((g) => counts[g.key]).map((g) => ({ ...g, n: counts[g.key] }))].map((g) => {
-            const active = group === g.key;
-            return (
-              <button
-                key={g.key}
-                ref={(el) => { groupBtnRefs.current[g.key] = el; }}
-                type="button"
-                aria-pressed={active}
-                onClick={() => { if (!dragged.current) setGroup(g.key); }}
-                className={`relative shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
-                  active
-                    ? "text-white shadow-md shadow-forest-900/15 scale-105"
-                    : "bg-white text-forest-800 border border-forest-800/10 hover:bg-emerald-50 hover:border-emerald-500/30"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="treatment-active-pill"
-                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-forest-800 -z-0"
-                  />
-                )}
-                <span className="relative z-10">{g.label}</span>
-                <span
-                  className={`relative z-10 ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                    active ? "bg-white/25 text-white" : "bg-sage-100 text-forest-800"
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Category Filter Pills with Sliding Pill */}
+          <div
+            ref={tabsRef}
+            role="group"
+            aria-label="Filter by category group"
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
+            onMouseUp={onMouseUp}
+            onMouseLeave={onMouseUp}
+            style={{ WebkitOverflowScrolling: "touch" }}
+            className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x cursor-grab active:cursor-grabbing"
+          >
+            {[
+              { key: "all", label: "All Categories", n: items.length },
+              ...groups.filter((g) => counts[g.key]).map((g) => ({ ...g, n: counts[g.key] })),
+            ].map((g) => {
+              const active = group === g.key;
+              return (
+                <button
+                  key={g.key}
+                  ref={(el) => {
+                    groupBtnRefs.current[g.key] = el;
+                  }}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (!dragged.current) setGroup(g.key);
+                  }}
+                  className={`relative shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
+                    active
+                      ? "text-white shadow-sm"
+                      : "bg-white text-forest-800 border border-forest-800/12 hover:border-emerald-500/50 hover:bg-white"
                   }`}
                 >
-                  {g.n}
-                </span>
+                  {active && (
+                    <motion.span
+                      layoutId="treatment-filter-pill"
+                      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-forest-800 -z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{g.label}</span>
+                  <span
+                    className={`relative z-10 ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      active ? "bg-emerald-500 text-forest-950" : "bg-[#EDF3E7] text-forest-800"
+                    }`}
+                  >
+                    {g.n}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Search Input */}
+          <div className="relative w-full lg:w-72 shrink-0">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-forest-700"
+              aria-hidden="true"
+            />
+            <label htmlFor="treatment-search" className="sr-only">
+              Search treatment categories and conditions
+            </label>
+            <input
+              id="treatment-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search condition..."
+              autoComplete="off"
+              className="w-full rounded-full border border-forest-800/15 bg-white py-2 pl-10 pr-9 text-xs sm:text-sm text-ink placeholder:text-ink-soft/70 transition-shadow focus:border-forest-700 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search query"
+                className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-sage-100 hover:text-forest-900"
+              >
+                <X className="size-3.5" aria-hidden="true" />
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
       </motion.div>
 
       {/* Results Count Meta */}
       <motion.div
         initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.15 }}
-        className="mt-8 flex items-center justify-between text-xs sm:text-sm text-ink-soft"
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.45, delay: 0.1 }}
+        className="mt-6 flex items-center justify-between text-xs sm:text-sm text-ink-soft"
       >
         <p role="status" aria-live="polite">
           Showing <span className="font-bold text-forest-950">{results.length}</span> of {items.length} categories
-          {deferred.trim() && <> matching &ldquo;<span className="text-forest-800 font-semibold">{deferred.trim()}</span>&rdquo;</>}
+          {deferred.trim() && (
+            <>
+              {" "}
+              matching &ldquo;<span className="text-forest-800 font-semibold">{deferred.trim()}</span>&rdquo;
+            </>
+          )}
         </p>
         {(query || group !== "all") && (
           <button
             type="button"
             onClick={reset}
-            className="text-emerald-700 hover:text-emerald-800 font-semibold underline underline-offset-4"
+            className="text-emerald-700 hover:text-emerald-800 font-semibold underline underline-offset-4 cursor-pointer"
           >
             Reset Filters
           </button>
@@ -211,8 +241,8 @@ export function TreatmentExplorer({ items, groups }: { items: ExplorerItem[]; gr
         <motion.div
           initial={reduce ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="mt-8 rounded-[2.5rem] border border-dashed border-forest-800/20 bg-sage-50/50 p-12 text-center"
+          transition={{ duration: 0.45 }}
+          className="mt-6 rounded-3xl border border-dashed border-forest-800/20 bg-sage-50/50 p-12 text-center"
         >
           <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-white shadow-sm text-forest-800 mb-4">
             <Search className="size-6 text-emerald-600" />
@@ -231,118 +261,114 @@ export function TreatmentExplorer({ items, groups }: { items: ExplorerItem[]; gr
           </div>
         </motion.div>
       ) : (
-        /* Results Cards Grid: Cards animate in SLOWLY and ONE-BY-ONE */
-        <motion.ul layout={!reduce} className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        /* Animated Circular-Medallion Bento Cards */
+        <motion.ul layout={!reduce} className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {results.map(({ t, matched }, i) => (
-              <motion.li
-                key={t.slug}
-                layout={!reduce}
-                initial={reduce ? false : { opacity: 0, y: -25, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-40px" }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.92, transition: { duration: 0.3 } }}
-                whileHover={reduce ? undefined : { y: -8, scale: 1.01, transition: { duration: 0.25 } }}
-                transition={{
-                  duration: 0.75,
-                  delay: reduce ? 0 : (i < 6 ? i * 0.14 : (i % 3) * 0.18),
-                  ease: EASE_OUT,
-                }}
-              >
-                <div className="group flex h-full flex-col justify-between overflow-hidden rounded-[2rem] border border-forest-800/10 bg-white shadow-md shadow-forest-900/5 transition-all duration-300 hover:border-emerald-500/40 hover:shadow-2xl hover:shadow-emerald-950/10">
-                  <div>
-                    {/* Visual Card Header */}
-                    <div className="relative aspect-[16/10] overflow-hidden bg-sage-100">
-                      {t.image ? (
-                        <Image
-                          src={t.image}
-                          alt={t.imageAlt || t.title}
-                          fill
-                          sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 100vw"
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      ) : (
-                        <span className="grid size-full place-items-center text-forest-600 bg-sage-50">
-                          <TreatmentIcon name={t.icon} className="size-14 text-emerald-700" />
-                        </span>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-forest-950/80 via-transparent to-transparent pointer-events-none" />
+            {results.map(({ t, matched }, i) => {
+              const displayList = matched.length ? matched : t.conditions;
+              return (
+                <motion.li
+                  key={t.slug}
+                  layout={!reduce}
+                  initial={reduce ? false : { opacity: 0, y: 26, scale: 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: "-35px" }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.92, transition: { duration: 0.25 } }}
+                  whileHover={
+                    reduce
+                      ? undefined
+                      : { y: -6, transition: { type: "spring", stiffness: 320, damping: 24 } }
+                  }
+                  transition={{
+                    duration: 0.55,
+                    delay: reduce ? 0 : (i < 6 ? i * 0.08 : (i % 3) * 0.09),
+                    ease: EASE_OUT,
+                  }}
+                >
+                  <div
+                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-forest-800/12 bg-white p-6 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-emerald-500/55 hover:shadow-xl hover:shadow-forest-900/10"
+                  >
+                    {/* Subtle Top Accent Bar on Hover */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-forest-800 to-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    />
 
-                      {/* Icon Badge */}
-                      <span className="glass absolute left-4 top-4 grid size-10 place-items-center rounded-full text-forest-800 shadow-md transition-transform duration-300 group-hover:scale-110">
-                        <TreatmentIcon name={t.icon} className="size-4.5" />
-                      </span>
-
-                      {/* Specialist Care Badge */}
-                      {t.riskLevel === "specialist" && (
-                        <span className="glass absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.7rem] font-bold text-forest-800 shadow-md">
-                          <ShieldAlert className="size-3.5 text-amber-600" aria-hidden="true" />
-                          <span>Specialist care</span>
-                        </span>
-                      )}
-
-                      {/* Bottom Image Tag */}
-                      <div className="absolute bottom-3 left-4 right-4 z-10">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-forest-900 backdrop-blur-md shadow-md">
-                          <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>{t.conditions.length > 0 ? `${t.conditions.length} Conditions Treated` : "Holistic Healing"}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="p-6">
-                      <h3 className="font-serif text-2xl font-bold text-forest-950 transition-colors group-hover:text-emerald-900">
-                        {t.title}
-                      </h3>
-
-                      {t.summary && (
-                        <p className="mt-2 text-xs sm:text-sm text-ink-soft line-clamp-2 leading-relaxed">
-                          {t.summary}
-                        </p>
-                      )}
-
-                      {/* Conditions Pill Cloud with Layout Animation */}
-                      {t.conditions.length > 0 && (
-                        <motion.ul layout={!reduce} className="mt-4 flex flex-wrap gap-1.5" aria-label={`Conditions treated under ${t.title}`}>
-                          <AnimatePresence initial={false}>
-                            {(matched.length ? matched : open[t.slug] ? t.conditions : t.conditions.slice(0, 5)).map((c) => (
-                              <motion.li
-                                key={c}
-                                layout={!reduce}
-                                initial={reduce ? false : { opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                                transition={{ duration: 0.2 }}
-                                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                                  matched.includes(c)
-                                    ? "bg-forest-800 text-white shadow-xs"
-                                    : "bg-sage-50 text-forest-900 border border-forest-800/5 group-hover:bg-emerald-50 group-hover:border-emerald-200"
-                                }`}
-                              >
-                                {c}
-                              </motion.li>
-                            ))}
-                          </AnimatePresence>
-                          {t.conditions.length > 5 && !matched.length && (
-                            <li>
-                              <button
-                                type="button"
-                                aria-expanded={!!open[t.slug]}
-                                onClick={() => setOpen((o) => ({ ...o, [t.slug]: !o[t.slug] }))}
-                                className="rounded-lg border border-forest-800/20 bg-white px-2.5 py-1 text-xs font-bold text-forest-800 transition-colors hover:bg-forest-800 hover:text-white"
-                              >
-                                {open[t.slug] ? "Show less" : `+${t.conditions.length - 5} more`}
-                              </button>
-                            </li>
+                    <div>
+                      {/* Card Top: Circular Photo + Title + Category Eyebrow */}
+                      <div className="flex items-start gap-4">
+                        <div className="relative size-18 sm:size-20 shrink-0 overflow-hidden rounded-full border-2 border-emerald-500/45 bg-sage-50 shadow-sm transition-all duration-300 group-hover:scale-108 group-hover:rotate-3 group-hover:border-forest-800 group-hover:shadow-md">
+                          {t.image ? (
+                            <Image
+                              src={t.image}
+                              alt={t.imageAlt || t.title}
+                              fill
+                              sizes="80px"
+                              className="object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                          ) : (
+                            <span className="grid size-full place-items-center text-forest-700">
+                              <TreatmentIcon name={t.icon} className="size-8" />
+                            </span>
                           )}
-                        </motion.ul>
+                        </div>
+
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                              <span className="size-1.5 rounded-full bg-emerald-500 transition-transform duration-300 group-hover:scale-125" aria-hidden="true" />
+                              {groups.find((g) => g.key === t.group)?.label ?? "Specialty"}
+                            </span>
+                            {t.riskLevel === "specialist" && (
+                              <span
+                                title="Specialist medical oversight recommended"
+                                className="inline-flex items-center gap-1 rounded-full bg-[#F0EEF7] px-2 py-0.5 text-[10px] font-bold text-forest-800 transition-colors group-hover:bg-[#557D2C] group-hover:text-white"
+                              >
+                                <ShieldAlert className="size-3 text-accent group-hover:text-emerald-300" aria-hidden="true" />
+                                Specialist
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="mt-1 font-heading text-lg sm:text-xl font-semibold text-forest-800 leading-snug transition-colors group-hover:text-emerald-700">
+                            {t.title}
+                          </h3>
+                        </div>
+                      </div>
+
+                      {/* Complete Live Conditions List with Subtle Hover/Enter Motion */}
+                      {displayList.length > 0 && (
+                        <ul
+                          className="mt-5 flex flex-wrap gap-1.5"
+                          aria-label={`Conditions listed under ${t.title}`}
+                        >
+                          {displayList.map((c, chipIdx) => (
+                            <motion.li
+                              key={c}
+                              initial={reduce ? false : { opacity: 0, scale: 0.92 }}
+                              whileInView={{ opacity: 1, scale: 1 }}
+                              viewport={{ once: true }}
+                              transition={{
+                                duration: 0.3,
+                                delay: reduce ? 0 : Math.min(chipIdx * 0.025, 0.25),
+                                ease: EASE_OUT,
+                              }}
+                              className={`rounded-lg px-2.5 py-1 text-xs font-medium leading-snug transition-all duration-200 ${
+                                matched.includes(c)
+                                  ? "bg-forest-800 text-white font-semibold"
+                                  : "bg-[#EDF3E7] text-forest-900 border border-emerald-500/20 group-hover:border-emerald-500/45 group-hover:bg-[#e2ecd7]"
+                              }`}
+                            >
+                              {c}
+                            </motion.li>
+                          ))}
+                        </ul>
                       )}
                     </div>
                   </div>
-                </div>
-              </motion.li>
-            ))}
+                </motion.li>
+              );
+            })}
           </AnimatePresence>
         </motion.ul>
       )}

@@ -1,0 +1,66 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { ContactHub } from "@/components/ContactHub";
+import { PageHero } from "@/components/ui";
+import { CLINIC } from "@/content/clinic";
+import { branchesFrom, defaultSettings, getSettings } from "@/lib/data";
+import { SITE_URL } from "@/lib/env";
+import { breadcrumbJsonLd, buildMetadata, jsonLdString } from "@/lib/seo";
+
+const [meta, s] = await Promise.all([
+  buildMetadata({
+    path: "/contact",
+    title: "Contact Us | Homeopathy Clinics in Bhavnagar & Ahmedabad",
+    description:
+      "Contact Dr. Neeta's Homeo Health Care in Bhavnagar and Ahmedabad. Phone +91 81606 02060, email, addresses and directions, or send an enquiry online.",
+  }),
+  getSettings().catch(() => defaultSettings),
+]);
+
+const branches = branchesFrom(s);
+---
+
+<Layout meta={meta}>
+  <PageHero
+    eyebrow="Contact"
+    title="Contact Us"
+    intro="Dr Neeta Homeopathy Clinic is a one and half decade old renowned clinic that offers the best quality, non-toxic and highly effective treatment in Bhavnagar & Ahmedabad."
+    crumbs={[{ label: "Contact" }]}
+    bannerImage="/gallery/contact-banner-homeo.webp"
+  />
+
+  <ContactHub
+    phone={s.phone || "+91 81606 02060"}
+    email={s.email || "drneetahomeohealing@gmail.com"}
+    branches={branches}
+    client:load
+  />
+
+  <script
+    type="application/ld+json"
+    set:html={jsonLdString([
+      ...branches.map((b) => ({
+        "@context": "https://schema.org",
+        "@type": "MedicalClinic",
+        "@id": `${SITE_URL}/contact#${b.key}`,
+        name: b.name || CLINIC,
+        medicalSpecialty: "Homeopathic",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: b.address,
+          addressLocality: b.key === "ahmedabad" ? "Ahmedabad" : "Bhavnagar",
+          addressRegion: "Gujarat",
+          addressCountry: "IN",
+        },
+        ...(b.phone && { telephone: b.phone }),
+        ...(s.email && { email: s.email }),
+        ...(b.hours.length && { openingHours: b.hours }),
+        parentOrganization: { "@id": `${SITE_URL}/#clinic` },
+      })),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Contact", path: "/contact" },
+      ]),
+    ])}
+  />
+</Layout>

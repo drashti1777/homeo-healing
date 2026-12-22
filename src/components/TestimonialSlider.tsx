@@ -114,7 +114,7 @@ export function TestimonialSlider({
         {/* Height Anchor (invisible spacer matching active card min-height, expands smoothly when Read full story is open) */}
         <div
           className={`relative mx-auto flex items-center justify-center transition-all duration-300 ${
-            expanded ? "min-h-[490px] sm:min-h-[480px]" : "min-h-[395px] sm:min-h-[385px]"
+            expanded ? "min-h-[440px] sm:min-h-[480px]" : "min-h-[320px] sm:min-h-[385px]"
           }`}
         >
           {reviews.map((rev, i) => {
@@ -180,15 +180,15 @@ export function TestimonialSlider({
                   pointerEvents: isCenter || (isVisibleDesktop && isDesktop) ? "auto" : "none",
                 }}
                 aria-hidden={!isCenter && !(isVisibleDesktop && isDesktop)}
-                className={`absolute w-[94%] sm:w-[86%] lg:w-[34%] ${
+                className={`absolute w-full sm:w-[86%] lg:w-[34%] ${
                   !isCenter && (isFlank || isOuterFlank) ? "cursor-pointer" : ""
                 }`}
               >
                 <div
-                  className={`relative flex flex-col justify-between overflow-hidden rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-8 transition-shadow duration-300 ${
+                  className={`relative flex flex-col justify-between overflow-hidden rounded-3xl sm:rounded-[2.25rem] p-5 sm:p-8 transition-shadow duration-300 ${
                     isCenter
-                      ? "border border-[#29236E]/18 bg-gradient-to-br from-[#FAF9F4] via-[#F5EFF7] to-[#FAF9F4] text-[#34443A] shadow-2xl shadow-[#29236E]/10 min-h-[340px]"
-                      : "border border-forest-800/12 bg-[#EDF3E7] text-[#34443A] shadow-md hover:border-[#8CC63E]/50 min-h-[320px]"
+                      ? "border border-[#29236E]/18 bg-gradient-to-br from-[#FAF9F4] via-[#F5EFF7] to-[#FAF9F4] text-[#34443A] shadow-2xl shadow-[#29236E]/10 min-h-[260px] sm:min-h-[340px]"
+                      : "border border-forest-800/12 bg-[#EDF3E7] text-[#34443A] shadow-md hover:border-[#8CC63E]/50 min-h-[250px] sm:min-h-[320px]"
                   }`}
                 >
                   <div>
@@ -319,9 +319,9 @@ export function TestimonialSlider({
         </div>
       </motion.div>
 
-      {/* Bottom Round Controls & Pill Selector */}
+      {/* Bottom Round Controls (Previous & Next) */}
       {total > 1 && (
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
+        <div className="mt-6 flex items-center justify-center gap-3.5">
           <button
             type="button"
             onClick={() => step(-1)}
@@ -330,27 +330,6 @@ export function TestimonialSlider({
           >
             <ChevronLeft className="size-4" />
           </button>
-
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {reviews.map((rev, idx) => {
-              const active = idx === index;
-              return (
-                <button
-                  key={rev.name}
-                  type="button"
-                  onClick={() => goTo(idx)}
-                  aria-label={`View testimonial from ${rev.name}`}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
-                    active
-                      ? "bg-emerald-500 text-forest-950 shadow-sm scale-105"
-                      : "bg-[#EDF3E7] text-forest-800 border border-forest-800/15 hover:border-emerald-500/60"
-                  }`}
-                >
-                  {rev.name.replace(/\(.*?\)/g, "").trim()}
-                </button>
-              );
-            })}
-          </div>
 
           <button
             type="button"

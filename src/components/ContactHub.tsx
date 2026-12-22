@@ -23,7 +23,7 @@ export function ContactHub({ phone, email, branches }: ContactHubProps) {
   const displayEmail = email || "drneetahomeohealing@gmail.com";
 
   return (
-    <div id="enquiry">
+    <div id="enquiry" className="overflow-x-hidden">
       {/* Band 1: Clean Editorial Contact Details + Leave Reply Form (Tight, Naturally Balanced Heights) */}
       <section className="bg-white py-10 sm:py-12 lg:py-14">
         <div className="wrap">
@@ -34,7 +34,7 @@ export function ContactHub({ phone, email, branches }: ContactHubProps) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.65, ease: EASE_OUT }}
-              className="lg:col-span-5 flex flex-col gap-5"
+              className="lg:col-span-5 min-w-0 flex flex-col gap-5"
             >
               <div>
                 <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-accent">
@@ -79,7 +79,7 @@ export function ContactHub({ phone, email, branches }: ContactHubProps) {
                     <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                       E-mail Address
                     </span>
-                    <span className="mt-0.5 block truncate font-heading text-base font-semibold text-forest-800 group-hover:text-emerald-700 transition-colors">
+                    <span className="mt-0.5 block break-all sm:truncate font-heading text-sm sm:text-base font-semibold text-forest-800 group-hover:text-emerald-700 transition-colors">
                       {displayEmail}
                     </span>
                   </div>
@@ -126,7 +126,7 @@ export function ContactHub({ phone, email, branches }: ContactHubProps) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.65, delay: 0.08, ease: EASE_OUT }}
-              className="lg:col-span-7 rounded-3xl sm:rounded-[2.25rem] border border-forest-800/12 bg-white p-6 sm:p-8 shadow-xl shadow-forest-950/6"
+              className="lg:col-span-7 min-w-0 rounded-3xl sm:rounded-[2.25rem] border border-forest-800/12 bg-white p-5 sm:p-8 shadow-xl shadow-forest-950/6"
             >
               <div>
                 <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-accent">
@@ -189,7 +189,7 @@ export function ContactHub({ phone, email, branches }: ContactHubProps) {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-30px" }}
                     transition={{ duration: 0.55, delay: idx * 0.1, ease: EASE_OUT }}
-                    className="group flex flex-col overflow-hidden rounded-3xl border border-forest-800/12 bg-white shadow-md shadow-forest-950/5 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-xl"
+                    className="group min-w-0 flex flex-col overflow-hidden rounded-3xl border border-forest-800/12 bg-white shadow-md shadow-forest-950/5 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-xl"
                   >
                     {/* Live Interactive Google Map for Each Clinic */}
                     <div className="relative h-64 sm:h-72 w-full bg-[#EDF3E7] border-b border-forest-800/10">

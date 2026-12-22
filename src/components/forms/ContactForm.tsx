@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { BrandButton } from "@/components/BrandButton";
 import { contactSchema, type ContactInput } from "@/lib/validators";
-import { ErrorBanner, Field, SuccessPanel, postJson } from "./FormBits";
+import { ErrorBanner, Field, SuccessModal, postJson } from "./FormBits";
 
 type FormValues = ContactInput;
 
@@ -15,33 +15,36 @@ export function ContactForm() {
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const {
-    register, handleSubmit, formState: { errors, isSubmitting },
+    register, handleSubmit, reset, formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(contactSchema) as any,
     defaultValues: { name: "", email: "", phone: "", message: "", branch: "either", subject: "", website: "" },
   });
 
-  if (done) {
-    return (
-      <SuccessPanel title="Your message was sent successfully">
-        <p>Thank you for getting in touch. The clinic will reply using the email address or phone number you provided.</p>
-        <p>For urgent medical concerns, please contact your doctor or local emergency services.</p>
-      </SuccessPanel>
-    );
-  }
-
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
     const error = await postJson("/api/contact", values);
     if (error) setServerError(error);
-    else setDone(true);
+    else {
+      reset();
+      setDone(true);
+    }
   });
 
   const { onChange: phoneOnChange, ...phoneRegister } = register("phone");
 
   return (
-    <form onSubmit={onSubmit} noValidate className="relative space-y-4" aria-label="Contact enquiry">
+    <>
+      <SuccessModal
+        open={done}
+        onClose={() => setDone(false)}
+        title="Message Sent Successfully"
+      >
+        <p>Thank you for getting in touch. The clinic will reply using the email address or phone number you provided.</p>
+      </SuccessModal>
+
+      <form onSubmit={onSubmit} noValidate className="relative space-y-4" aria-label="Contact enquiry">
       {serverError && <ErrorBanner message={serverError} />}
       <Field label="Full Name" htmlFor="c-name" error={errors.name}>
         <input id="c-name" placeholder="Enter your full name" className="field" autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "c-name-err" : undefined} {...register("name")} />
@@ -122,6 +125,7 @@ export function ContactForm() {
           {isSubmitting ? "Sending..." : "Send Message"}
         </BrandButton>
       </div>
-    </form>
+      </form>
+    </>
   );
 }

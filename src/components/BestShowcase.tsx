@@ -54,7 +54,7 @@ export function BestShowcase({ tabs }: { tabs: BestTab[] }) {
   return (
     <div className="mt-12 w-full">
       {/* Interactive Floating Pill Navigation */}
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 mb-6 sm:mb-8">
         {tabs.map((t, i) => {
           const Icon = ICONS[t.icon];
           const on = i === active;
@@ -68,8 +68,8 @@ export function BestShowcase({ tabs }: { tabs: BestTab[] }) {
               aria-selected={on}
               tabIndex={on ? 0 : -1}
               onClick={() => go(i)}
-              className={`group relative flex items-center gap-2.5 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${on
-                ? "bg-forest-800 text-white shadow-lg shadow-forest-900/20 scale-105"
+              className={`group relative flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 rounded-full px-3 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-semibold transition-all duration-300 ${on
+                ? "bg-forest-800 text-white shadow-lg shadow-forest-900/20 sm:scale-105"
                 : "bg-white text-forest-900 border border-forest-800/10 hover:border-emerald-500/30 hover:bg-emerald-50/50 shadow-xs"
                 }`}
             >

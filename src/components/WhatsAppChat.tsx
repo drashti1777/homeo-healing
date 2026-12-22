@@ -43,7 +43,7 @@ export function WhatsAppChat() {
     <>
       {/* Floating WhatsApp trigger button */}
       <div
-        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50"
+        className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50"
         suppressHydrationWarning
       >
         <motion.button
@@ -52,9 +52,9 @@ export function WhatsAppChat() {
           aria-label="Open WhatsApp chat"
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
-          className="relative grid size-14 place-items-center rounded-full bg-white shadow-2xl border border-gray-100 hover:shadow-green-500/20 text-[#25D366] transition-shadow cursor-pointer"
+          className="relative grid size-12 md:size-14 place-items-center rounded-full bg-white shadow-2xl border border-gray-100 hover:shadow-green-500/20 text-[#25D366] transition-shadow cursor-pointer"
         >
-          <WhatsAppIcon className="size-8" />
+          <WhatsAppIcon className="size-7 md:size-8" />
           {/* Subtle online badge */}
           <span className="absolute top-1 right-1 size-3 rounded-full bg-[#25D366] border-2 border-white" />
         </motion.button>

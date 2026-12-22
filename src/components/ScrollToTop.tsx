@@ -38,7 +38,7 @@ export function ScrollToTop() {
           transition={{ duration: 0.25, ease: "easeOut" }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
-          className="fixed bottom-22 right-6 sm:bottom-24 sm:right-7 z-40 grid size-11 sm:size-12 place-items-center rounded-full bg-forest-800 text-white shadow-xl shadow-forest-900/30 ring-2 ring-white/60 hover:bg-forest-700 transition-colors cursor-pointer"
+          className="fixed bottom-36 right-4 md:bottom-24 md:right-7 z-40 grid size-11 md:size-12 place-items-center rounded-full bg-forest-800 text-white shadow-xl shadow-forest-900/30 ring-2 ring-white/60 hover:bg-forest-700 transition-colors cursor-pointer"
         >
           <ArrowUp className="size-5 sm:size-6" strokeWidth={2.5} aria-hidden="true" />
         </motion.button>

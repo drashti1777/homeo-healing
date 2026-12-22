@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Copy,
   Check,
   Loader2,
   ArrowRight,
@@ -14,15 +13,11 @@ import {
   Clock,
   Building2,
   ClipboardList,
-  RotateCcw,
-  Sparkles,
-  Shield,
   MapPin,
   Sun,
   Sunrise,
   Moon,
 } from "lucide-react";
-import Link from "@/lib/compat/link";
 import {
   appointmentSchema,
   BRANCHES,
@@ -31,7 +26,7 @@ import {
   TIME_SLOTS,
   type AppointmentInput,
 } from "@/lib/validators";
-import { ErrorBanner, SuccessPanel } from "./FormBits";
+import { ErrorBanner, SuccessModal } from "./FormBits";
 
 type FormValues = AppointmentInput;
 
@@ -42,7 +37,6 @@ export function AppointmentForm({
 }) {
   const [result, setResult] = useState<{ reference: string; duplicate: boolean } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const inFlight = useRef(false);
 
   const {
@@ -71,105 +65,6 @@ export function AppointmentForm({
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const { onChange: phoneOnChange, ...phoneRegister } = register("phone");
 
-  if (result) {
-    return (
-      <div className="rounded-3xl bg-white p-7 sm:p-10 shadow-xl shadow-forest-950/5 border border-forest-800/10 animate-in fade-in-50 duration-300">
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-            <Check className="size-6 stroke-[3]" />
-          </div>
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800 border border-emerald-500/20">
-              Request Received
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950 mt-1">
-              Appointment Request Submitted
-            </h2>
-          </div>
-        </div>
-
-        <div className="mt-7 rounded-2xl bg-gradient-to-br from-emerald-50/80 via-sand-50/60 to-sage-50/70 p-6 sm:p-7 border border-emerald-500/20">
-          <p className="text-xs uppercase font-bold tracking-wider text-forest-800 flex items-center gap-1.5">
-            <Shield className="size-4 text-emerald-600" />
-            Your Reference Number
-          </p>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-            <p className="font-mono text-3xl sm:text-4xl font-extrabold tracking-wider text-forest-950">
-              {result.reference}
-            </p>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(result.reference);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                } catch {
-                  /* unsupported */
-                }
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-forest-900 px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-600 active:scale-95 cursor-pointer"
-            >
-              {copied ? (
-                <>
-                  <Check className="size-3.5 text-emerald-300" aria-hidden="true" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5" aria-hidden="true" />
-                  <span>Copy ID</span>
-                </>
-              )}
-            </button>
-          </div>
-          <p className="mt-3 text-xs sm:text-sm text-ink-soft">
-            Please quote this reference number if you contact the clinic about your request.
-          </p>
-        </div>
-
-        {result.duplicate && (
-          <div className="mt-4 rounded-xl bg-amber-50 p-4 border border-amber-200 text-xs sm:text-sm text-amber-900">
-            We already had a request from you for this date, so we have kept your existing slot active.
-          </div>
-        )}
-
-        <div className="mt-6 rounded-2xl bg-sand-50/70 p-5 border border-forest-900/10 text-xs sm:text-sm text-ink-soft space-y-2">
-          <p className="font-semibold text-forest-950">What happens next?</p>
-          <p>
-            This is an <strong>appointment request, not a confirmed booking</strong>. The clinic will
-            contact you by phone or email to agree a time and confirm your appointment.
-          </p>
-          <p className="text-xs text-ink-soft/80">
-            If your concern is urgent, please contact your doctor or local emergency services rather
-            than waiting for a reply.
-          </p>
-        </div>
-
-        <div className="mt-7 flex flex-wrap items-center gap-3.5">
-          <button
-            type="button"
-            onClick={() => {
-              setResult(null);
-              reset();
-            }}
-            className="inline-flex items-center gap-2 rounded-full border border-forest-800/20 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-forest-900 transition-colors hover:bg-sage-50 cursor-pointer"
-          >
-            <RotateCcw className="size-4" />
-            Book another appointment
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-forest-900 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md transition-all hover:bg-emerald-600"
-          >
-            Back to home
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   const onSubmit = handleSubmit(async (values) => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -186,6 +81,7 @@ export function AppointmentForm({
         error?: string;
       } | null;
       if (res.ok && data?.reference) {
+        reset();
         setResult({ reference: data.reference, duplicate: !!data.duplicate });
       } else {
         setServerError(data?.error ?? "Something went wrong. Please try again.");
@@ -198,6 +94,15 @@ export function AppointmentForm({
   });
 
   return (
+    <>
+      <SuccessModal
+        open={!!result}
+        onClose={() => setResult(null)}
+        title="Appointment Request Submitted"
+        reference={result?.reference}
+      >
+        <p>Thank you! Your appointment request has been received. Dr. Neeta&apos;s clinic will contact you by phone or email to confirm your slot.</p>
+      </SuccessModal>
     <form onSubmit={onSubmit} noValidate className="relative space-y-6" aria-label="Appointment request">
       {serverError && <ErrorBanner message={serverError} />}
 
@@ -491,5 +396,6 @@ export function AppointmentForm({
         </p>
       </div>
     </form>
+    </>
   );
 }
